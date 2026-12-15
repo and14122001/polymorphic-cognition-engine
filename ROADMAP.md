@@ -87,14 +87,31 @@ RCFE is a core cross-cutting control and learning layer, not a Memory feature an
 
 **Exit criteria:** compression does not materially degrade concept provenance, immutable history or retrieval fidelity.
 
-## Milestone 9 — Release
+## Milestone 9 — L4 Multi-generation Evolutionary Recursion
+
+L4 evolves complete PCE system versions across multiple generations. L3 proposes and compares architecture candidates; L4 maintains a lineage-aware population and tests whether validated changes accumulate into durable, transferable system improvement.
+
+- [ ] Define EvolutionCampaign, Generation, SystemGenome, Variant, Lineage, FitnessVector and Archive schemas.
+- [ ] Define the evolvable genome boundary: concept schema, operators, exploration/search policy, synthesis policy, validator adapters, memory policy and orchestration configuration; production secrets and unrestricted tool permissions are excluded.
+- [ ] Implement isolated mutation and recombination operators with explicit compatibility constraints.
+- [ ] Implement multi-objective selection and Quality-Diversity archive; preserve distinct capability niches rather than selecting by one scalar score.
+- [ ] Implement champion/challenger, Pareto-front and diversity-preservation policies.
+- [ ] Run at least three consecutive generations with immutable parent-child lineage and reproducible manifests.
+- [ ] Evaluate each generation on frozen held-out, adversarial, regression and out-of-distribution task suites.
+- [ ] Require cross-generation transfer and retention tests; detect catastrophic forgetting, reward hacking and diversity collapse.
+- [ ] Keep evaluator, hidden test sets and promotion policy outside candidate-controlled mutation.
+- [ ] Add generation-level budget, stop, rollback and human approval gates; no autonomous production deployment.
+
+**Exit criteria:** a multi-generation run demonstrates reproducible, statistically supported improvement over a compute-matched fixed-system baseline on held-out tasks, without violating safety floors or collapsing capability diversity; every promoted version is reversible and fully traceable. Otherwise report NO_DEMONSTRATED_EVOLUTION.
+
+## Milestone 10 — Release
 - [ ] Public benchmark card and dataset documentation.
 - [ ] Reproduction scripts and environment lock.
 - [ ] Model/data cards and limitations.
 - [ ] Versioned technical report and release checklist.
 - [ ] Publish negative results and known failure modes.
 
-**Exit criteria:** all critical tests pass; RCFE capability and limitations are described accurately; no unverified autonomous self-improvement claims.
+**Exit criteria:** all critical tests pass; L1–L4 capabilities and limitations are described accurately; no unverified autonomous self-improvement claims.
 
 ## Agent development documentation
 
