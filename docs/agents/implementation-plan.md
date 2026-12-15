@@ -109,7 +109,8 @@ RCFE is a cross-cutting capability implemented incrementally. It must not be pos
 - Demonstrate immutable history, no self-confirmation, deterministic replay, bounded recursion and exact rollback.
 - Demonstrate L1 state correction does not mutate L2 shared rules.
 - Demonstrate L2 improvement generalizes to held-out tasks and does not create critical regressions.
-- Record L3 as an experimental research protocol until comparative evidence exists.\n- Record L4 as unproven until at least three accepted generations show compute-matched held-out improvement, capability retention and safety compliance.
+- Record L3 as an experimental research protocol until comparative evidence exists.
+- Record L4 as unproven until at least three accepted generations show compute-matched held-out improvement, capability retention and safety compliance.
 
 ## 5. 設定管理
 
