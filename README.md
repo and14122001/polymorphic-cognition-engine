@@ -93,3 +93,29 @@ Citation metadata：[CITATION.cff](CITATION.cff)
 ## 授權
 
 MIT，見 [LICENSE](LICENSE)。
+## 核心閉環：Recursive Cognitive Feedback Engine（RCFE）
+
+PCE 不只產生並驗證概念，還必須能從驗證誤差反向修正自身認知。RCFE 是橫跨整個引擎的控制與學習機制，不是 Memory 的附屬功能。
+
+~~~text
+概念表示 → 多態探索 → 變形／融合 → 預測
+   ↑                         ↓
+重新探索 ← 修正 ← 誤差歸因 ← 獨立觀察與驗證
+~~~
+
+RCFE 分成三種不同層級：
+- **L1 Candidate Recursion：** 修正當前任務的概念狀態與候選。
+- **L2 Model Recursion：** 根據可重現的錯誤模式，修正概念 schema、變形算子、搜尋、融合或驗證規則。
+- **L3 Architecture Recursion：** 當既有概念表示不足時，提出替代表示／認知架構並以獨立實驗比較。
+
+核心防自我欺騙規則：預測不可覆寫；觀察必須獨立；模型推測不能當作觀察；狀態更新與模型結構修正分開；模型升級須通過 held-out、回歸與反方測試；失敗可 Rollback；所有遞迴均有預算與停止條件。
+
+完整規格：
+- [RCFE architecture and research framing](docs/architecture/overview.md#6-recursive-cognitive-feedback-engine)
+- [Agent system integration](docs/agents/agent-system-architecture.md#11-recursive-cognitive-feedback-engine-rcfe)
+- [RCFE state machine](docs/agents/orchestration-and-state-machine.md#10-recursive-cognitive-feedback-engine-rcfe-state-machine)
+- [RCFE architecture diagram](docs/agents/architecture-diagrams.md#7-rcfe-正向認知與反向遞迴更新)
+- [Implementation plan](docs/agents/implementation-plan.md#7-phase-g--recursive-cognitive-feedback-engine-rcfe)
+- [Acceptance tests](docs/agents/testing-and-acceptance.md#8-rcfe-recursive-update-acceptance)
+
+RCFE 的整合屬於 INTEGRATION_HYPOTHESIS，尚未實作或驗證為有效的自主自我改進系統。
