@@ -85,6 +85,7 @@ pytest
 ## 文獻與引用
 
 核心文獻索引：[docs/research/literature-review.md](docs/research/literature-review.md)  
+Theory Discovery 擴展規格：[docs/research/theory-discovery-extension.md](docs/research/theory-discovery-extension.md)  
 Citation metadata：[CITATION.cff](CITATION.cff)
 
 請引用原始論文，不要把本專案的研究假說當成已驗證成果。
