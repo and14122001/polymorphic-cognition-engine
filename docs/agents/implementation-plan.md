@@ -93,12 +93,23 @@ RCFE is a cross-cutting capability implemented incrementally. It must not be pos
 - No architecture auto-replacement; require independent evaluation and explicit approval.
 - Keep compression research separate from reasoning-quality claims.
 
+### Phase H — L4 Multi-generation Evolution
+- Implement EvolutionCampaign, Generation, SystemGenome, Variant, Lineage, FitnessVector and Archive schemas.
+- Define a typed genome boundary and compatibility contracts; exclude secrets, unrestricted permissions, evaluator internals and hidden tests.
+- Implement bounded mutation/recombination operators and isolated sandbox execution.
+- Add multi-objective Pareto selection and Quality-Diversity archive; preserve champion, challengers and niche representatives.
+- Add immutable generation manifests, parent-child lineage, seeds and deterministic replay.
+- Run at least three consecutive generations with compute-matched fixed-system controls.
+- Evaluate on frozen held-out, adversarial, regression and OOD suites; measure transfer, retention, forgetting, reward hacking and diversity collapse.
+- Keep evolution-policy changes separate and independently evaluated; no candidate can modify its own evaluator or authorize promotion.
+- Require explicit approval for production promotion/deployment; exact rollback to last accepted generation.
+
 ### Cross-phase exit criteria
 - Demonstrate a full prediction → independent observation → validation → attribution → scoped correction → re-exploration → independent re-evaluation cycle.
 - Demonstrate immutable history, no self-confirmation, deterministic replay, bounded recursion and exact rollback.
 - Demonstrate L1 state correction does not mutate L2 shared rules.
 - Demonstrate L2 improvement generalizes to held-out tasks and does not create critical regressions.
-- Record L3 as an experimental research protocol until comparative evidence exists.
+- Record L3 as an experimental research protocol until comparative evidence exists.\n- Record L4 as unproven until at least three accepted generations show compute-matched held-out improvement, capability retention and safety compliance.
 
 ## 5. 設定管理
 
