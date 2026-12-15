@@ -1,0 +1,88 @@
+# Agent Implementation Plan
+
+## 1. 技術策略
+
+先建立 framework-neutral domain core 與明確 orchestration interface，不要一開始就把領域邏輯綁進單一供應商 SDK。
+
+建議分層：
+- Python domain core：Pydantic／dataclasses 與確定性 operators。
+- Orchestration adapter：先實作明確 state machine；再評估 OpenAI Agents SDK 或 LangGraph。
+- Model adapters：供應商 client 統一介面。
+- Tool adapters：MCP 與 native functions 使用型別化契約。
+- Persistence：本機開發先 SQLite；先定義 repository interface。
+- Observability：結構化 JSON events 與 trace IDs。
+
+Framework 選擇須在最小 vertical slice 與依賴/API 審查後決定；本文件不預先指定。
+
+## 2. MVP Runtime
+
+1. Orchestrator：狀態機、預算與最終報告。
+2. Concept Analyst：typed decomposition 與不確定性。
+3. Explorer/Synthesizer：替代角色、變形候選與概念融合。
+4. Validator/Critic：限制、反例與接受狀態。
+
+Transformation operators 實作成一般函式。第一階段 Evidence lookup 與 Memory 使用 services，不建立自主 Agent。
+
+## 3. 目標目錄
+
+~~~text
+src/pce/
+  agents/             # agent definitions and prompts
+  orchestration/      # state, transitions, budgets, events
+  schemas/            # run, concept, candidate, evidence, evaluation
+  operators/          # decomposition, inversion, scale, substitution...
+  exploration/        # classical search and diversity
+  grounding/          # rules, physics, evidence checks
+  tools/              # contracts, registry, MCP adapter
+  memory/              # repository and SQLite store
+  evaluation/          # metrics, benchmark, experiment runner
+  adapters/models/     # model providers
+  adapters/simulators/ # simulation providers
+tests/
+  unit/
+  integration/
+  security/
+  evaluations/
+~~~
+
+這是目標結構，不代表這些模組目前已存在。
+
+## 4. 開發階段
+
+### Phase A — Contracts first
+定義 Run、AgentTask、ConceptState、Candidate、Evidence、ToolResult、Evaluation schema；加入版本與序列化測試；加入 provenance 與 epistemic status。
+
+### Phase B — Deterministic cognitive core
+實作 operator protocol、候選 lineage、圖結構、確定性探索 baseline 與 seed 管理；不需要 LLM。
+
+### Phase C — Single-agent vertical slice
+實作一個 Agent 呼叫 core；完成一個物件到替代可供性的端到端任務；加入 trace、失敗回報；與純 LLM 回答比較。
+
+### Phase D — Bounded specialists
+只有當不同 prompt/tool 帶來可量測改善時，才拆分 Analyst、Explorer、Validator；所有輸入輸出使用 schema。
+
+### Phase E — Evidence, MCP and memory
+先加入唯讀搜尋；再加入 provenance store 與 run manifests；MCP 僅接入具體且權限明確的工具；寫入型工具延後。
+
+### Phase F — Advanced exploration
+加入 classical graph diffusion/search；量子啟發 backend 作為獨立實驗實作；使用等預算對照；壓縮研究與推理評估分開。
+
+## 5. 設定管理
+
+版本化 TOML/YAML 設定包括 agent role、prompt version、model adapter/model ID、sampling、timeout/retry、max calls/tokens/cost、allowed tools/scopes、structured output schema version。
+
+Git 設定檔不得含憑證。Secrets 在 runtime 從 Secret Manager 或環境取得。
+
+## 6. 最小端到端驗收
+
+輸入：「在指定目標與限制下，探索螺絲起子替代用途。」
+
+必須輸出：
+- 至少兩個機制上不同的候選；
+- 每個候選有來源特徵與 transformation trace；
+- 明確標記不確定性與缺少的物理資料；
+- 每項限制有 PASS／FAIL／UNKNOWN；
+- 最終報告分開列出可行與推測候選；
+- 固定 seed 與 run manifest 可重現執行。
+
+以上是驗收目標，不代表現有功能已達成。
