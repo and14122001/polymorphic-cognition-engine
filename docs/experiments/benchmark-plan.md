@@ -79,3 +79,49 @@ A module is not accepted merely because:
 - an LLM judge prefers its prose.
 
 It must improve at least one preregistered task outcome without unacceptable regressions in feasibility, safety, cost or reproducibility.
+
+
+## 8. Theory Discovery benchmark (parallel research track)
+
+The Theory Discovery Extension is a capability spanning M1–M7 and RCFE, not a new module. Its design and status are specified in [docs/research/theory-discovery-extension.md](../research/theory-discovery-extension.md). This benchmark does not block or renumber the core milestones until its feasibility is established.
+
+### 8.1 Research questions
+
+- RQ6: Can typed definition and assumption exploration produce structurally meaningful alternatives beyond paraphrase generation?
+- RQ7: Can explicit theory construction improve derivation traceability and explanatory coverage?
+- RQ8: Does counterexample-guided revision improve correctness and calibration on held-out problems?
+- RQ9: Does formalization plus independent statement-fidelity review reduce unsupported theory claims?
+- RQ10: Can candidate theory structures transfer to a new domain while preserving declared invariants?
+
+### 8.2 Baselines
+
+1. Single-response base LLM theory proposal.
+2. Equal-budget multi-sample LLM proposals.
+3. LLM plus literature retrieval.
+4. Existing PCE without theory-specific operators.
+5. PCE plus definition discovery.
+6. PCE plus theory construction.
+7. PCE plus counterexample-guided revision.
+8. Full Theory Discovery pipeline with optional formal-verification adapter.
+
+Match model, corpus, prompt, tool access, token/compute budget, candidate count and stopping rule.
+
+### 8.3 Metrics
+
+- Definition and structural novelty (expert-reviewed; not semantic distance alone).
+- Internal consistency under declared assumptions.
+- Derivation validity and trace completeness.
+- Explanatory coverage and predictive consequences.
+- Falsifiability and counterexample detection/classification.
+- Cross-domain transfer under explicit structure mappings.
+- Formal statement fidelity, kernel acceptance and dependency transparency as separate measures.
+- Reproducibility, false-discovery rate, latency and cost.
+
+### 8.4 Acceptance safeguards
+
+- Use held-out, adversarial and out-of-domain tasks; preserve negative results.
+- Seed flawed conjectures and known counterexamples to test falsification.
+- Separate candidate generation, evaluator, hidden tests and promotion policy.
+- A Lean build/kernel acceptance is not a substitute for checking that the formal statement matches the intended mathematical claim.
+- LLM-as-judge is diagnostic only; use blinded expert review where feasible.
+- Do not claim theorem discovery, novelty or correctness without independent evidence and prior-art review.
