@@ -19,10 +19,10 @@ VALIDATED(FAIL) → ATTRIBUTED → one scoped correction path:
   STATE_UPDATED
   MODEL_REVISION_PROPOSED → MODEL_REVISION_TESTED
       → MODEL_PROMOTED | ROLLBACK
-  ARCHITECTURE_REVIEW (offline branch; approval required)
-  → RE-EXPLORED → EXPLORED (new iteration_id; preserve parent lineage)
+  ARCHITECTURE_REVIEW (offline research branch; explicit human approval; not an automatic task retry)
+  STATE_UPDATED / MODEL_PROMOTED / ROLLBACK → RE-EXPLORED → EXPLORED (new iteration_id; preserve parent lineage)
 
-VALIDATED(UNKNOWN) → PARTIAL | NEEDS_INPUT | bounded retry
+CRITIQUED(revision required) → ATTRIBUTED (same bounded correction protocol)\n\nVALIDATED(UNKNOWN) → PARTIAL | NEEDS_INPUT | bounded retry
 ~~~
 
 **State meanings and invariants**
@@ -57,7 +57,7 @@ Exception states remain: NEEDS_INPUT, WAITING_APPROVAL, PARTIAL, FAILED, CANCELL
 | MODEL_REVISION_PROPOSED → MODEL_REVISION_TESTED | Isolated candidate version passes schema, unit and safety prechecks. |
 | MODEL_REVISION_TESTED → MODEL_PROMOTED | Held-out, regression and adversarial acceptance thresholds pass; prior version remains recoverable. |
 | MODEL_REVISION_TESTED → ROLLBACK | Any critical gate fails or evidence is insufficient. |
-| ATTRIBUTED → ARCHITECTURE_REVIEW | Separate offline experiment with explicit hypothesis and matched evaluation budget. |
+| ATTRIBUTED → ARCHITECTURE_REVIEW | Separate offline experiment with explicit hypothesis and matched evaluation budget; never auto-promote or auto-retry the live task. |\n| CRITIQUED(revision required) → ATTRIBUTED | Critic supplies a concrete counterexample or failed criterion; persist evidence and attribution request. |
 | RE-EXPLORED → EXPLORED | New iteration ID, parent links, bounded budget and reproducible seed where applicable. |
 | EVALUATED → COMPLETED | Acceptance criteria met; no unresolved critical safety failure. |
 
