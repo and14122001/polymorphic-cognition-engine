@@ -86,3 +86,47 @@ Git 設定檔不得含憑證。Secrets 在 runtime 從 Secret Manager 或環境�
 - 固定 seed 與 run manifest 可重現執行。
 
 以上是驗收目標，不代表現有功能已達成。
+## 7. Phase G — Recursive Cognitive Feedback Engine (RCFE)
+
+RCFE is a core cross-cutting implementation phase, not a memory add-on. Implement it after the minimal forward vertical slice has stable schemas, provenance and deterministic validation interfaces.
+
+### G1 — Immutable prediction and independent observation contracts
+- Define Prediction, Observation, ValidationResult and ErrorAttribution schemas.
+- Add immutable IDs, timestamps, input snapshot hashes, model/version references, criteria versions and provenance.
+- Separate measured, externally sourced, simulated and model-generated records.
+- Reject any attempt to use a prediction or generated claim as its own observation.
+
+### G2 — L1 state recursion
+- Implement typed, scoped updates to ConceptState and Candidate.
+- Preserve prior state versions and explicit diffs.
+- Re-run only affected transformations and validators.
+- Test that a local correction does not mutate shared operator/model definitions.
+
+### G3 — Error attribution
+- Implement an initial taxonomy covering evidence, decomposition, representation, operator, exploration, synthesis, prediction, validator, goal/context and runtime failures.
+- Support multi-cause and UNKNOWN outcomes.
+- Store rationale, evidence and attribution confidence.
+
+### G4 — L2 model revision staging
+- Represent model changes as explicit versioned patches: schema, operator preconditions/invariants, search policy, synthesis rules or validator assumptions.
+- Require a repeatable failure pattern or strong independent evidence before proposing reusable changes.
+- Run unit, regression, adversarial and held-out tests in an isolated candidate version.
+- Promote only through an acceptance gate; otherwise rollback.
+
+### G5 — L3 architecture research loop
+- Allow alternative concept representations and reasoning architectures to be proposed as separate experimental branches.
+- Compare against the current architecture on the same tasks, data splits and compute budgets.
+- Keep architecture changes offline until independent evaluation and human review approve promotion.
+
+### G6 — Re-exploration and meta-learning
+- Re-run exploration with explicit parent state/model versions and deterministic seeds where possible.
+- Compare pre/post outcomes using pre-registered metrics.
+- Aggregate cross-run patterns without treating correlated or self-generated data as independent evidence.
+
+### G7 — Operational safeguards
+- Bound recursive cycles, revisions, candidate count, wall time, model calls and tool calls.
+- Preserve append-only prediction/observation/error history.
+- Provide checkpoint, rollback and replay commands.
+- Record stop reasons: accepted improvement, no improvement, insufficient evidence, budget exhaustion, safety failure or human cancellation.
+
+**Phase G exit criteria:** demonstrate at least one complete prediction → independent observation → validation → attribution → scoped correction → re-exploration → independent re-evaluation cycle. Demonstrate immutable history, no self-confirmation, reproducible replay, bounded recursion, and successful rollback on a deliberately failing model revision.
