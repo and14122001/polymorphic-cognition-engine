@@ -47,25 +47,58 @@ tests/
 
 這是目標結構，不代表這些模組目前已存在。
 
-## 4. 開發階段
+## 4. 開發階段與 RCFE 交錯實作順序
 
-### Phase A — Contracts first
-定義 Run、AgentTask、ConceptState、Candidate、Evidence、ToolResult、Evaluation schema；加入版本與序列化測試；加入 provenance 與 epistemic status。
+RCFE is a cross-cutting capability implemented incrementally. It must not be postponed until after advanced exploration, quantum-inspired search, Agent scaling or Memory. Its foundational contracts are part of Phase A; L1 is added once a forward slice can be validated; L2 follows reliable provenance and independent validation; L3 remains an offline research track.
+
+### Phase A — Contracts first (including RCFE foundation)
+- Define Run, AgentTask, ConceptState, Candidate, Evidence, ToolResult and Evaluation schemas.
+- Define immutable Prediction, append-only Observation, ValidationResult and ErrorAttribution contracts.
+- Add IDs, timestamps, version fields, provenance, epistemic status and serialization tests.
+- Explicitly distinguish measured, external-source, simulated and model-generated records.
 
 ### Phase B — Deterministic cognitive core
-實作 operator protocol、候選 lineage、圖結構、確定性探索 baseline 與 seed 管理；不需要 LLM。
+- Implement operator protocol, candidate lineage, graph structure, deterministic exploration baseline and seed management.
+- Keep core transformations and hard constraints independently testable; no LLM required.
 
-### Phase C — Single-agent vertical slice
-實作一個 Agent 呼叫 core；完成一個物件到替代可供性的端到端任務；加入 trace、失敗回報；與純 LLM 回答比較。
+### Phase C — Single-agent forward vertical slice
+- Implement one Agent calling the domain core.
+- Complete one object-to-alternative-affordance task with trace and failure reporting.
+- Produce immutable prediction records and predeclared validation criteria.
+- Compare with a plain LLM response under matched budgets.
 
-### Phase D — Bounded specialists
-只有當不同 prompt/tool 帶來可量測改善時，才拆分 Analyst、Explorer、Validator；所有輸入輸出使用 schema。
+### Phase D — Grounding and L1 Candidate Recursion
+- Implement evidence/physics/logic checks and independent observation ingestion.
+- Implement PASS / FAIL / UNKNOWN validation.
+- Implement scoped L1 ConceptState/Candidate updates with immutable parent versions.
+- Re-explore affected branches under a new iteration_id; test that shared schemas/operators remain unchanged.
 
-### Phase E — Evidence, MCP and memory
-先加入唯讀搜尋；再加入 provenance store 與 run manifests；MCP 僅接入具體且權限明確的工具；寫入型工具延後。
+### Phase E — L2 Model Revision and evaluation gates
+- Implement error attribution with multi-cause and UNKNOWN outcomes.
+- Stage versioned model patches for schema, operator preconditions/invariants, search, synthesis or validator assumptions.
+- Require repeated attributable patterns or strong independent evidence before proposing reusable changes.
+- Run schema, unit, regression, held-out, adversarial and safety tests in an isolated candidate version.
+- Promote only through acceptance gates; otherwise exact rollback.
+- Preserve prior known-good model and append-only history.
 
-### Phase F — Advanced exploration
-加入 classical graph diffusion/search；量子啟發 backend 作為獨立實驗實作；使用等預算對照；壓縮研究與推理評估分開。
+### Phase F — Bounded Agent runtime and evidence services
+- Add bounded specialists only when they demonstrate measurable value.
+- Integrate read-only evidence lookup, MCP contracts, provenance store and run manifests.
+- Orchestrator remains sole lifecycle authority; Agents cannot bypass state transitions or promote models.
+
+### Phase G — Advanced exploration and L3 architecture research
+- Add classical graph diffusion/search and compare with existing baselines.
+- Implement quantum-inspired backend only as an independent optional experiment with matched budgets.
+- L3 proposes competing concept representations/architectures in isolated branches; compare on identical tasks, splits and compute budgets.
+- No architecture auto-replacement; require independent evaluation and explicit approval.
+- Keep compression research separate from reasoning-quality claims.
+
+### Cross-phase exit criteria
+- Demonstrate a full prediction → independent observation → validation → attribution → scoped correction → re-exploration → independent re-evaluation cycle.
+- Demonstrate immutable history, no self-confirmation, deterministic replay, bounded recursion and exact rollback.
+- Demonstrate L1 state correction does not mutate L2 shared rules.
+- Demonstrate L2 improvement generalizes to held-out tasks and does not create critical regressions.
+- Record L3 as an experimental research protocol until comparative evidence exists.
 
 ## 5. 設定管理
 
