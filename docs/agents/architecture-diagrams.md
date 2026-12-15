@@ -164,3 +164,43 @@ flowchart LR
 - [工具契約與安全](tool-contracts-and-security.md)
 - [實作計畫](implementation-plan.md)
 - [測試與驗收](testing-and-acceptance.md)
+## 7. RCFE：正向認知與反向遞迴更新
+
+~~~mermaid
+flowchart TB
+    subgraph FWD["Forward cognition：產生與預測"]
+        C["Concept Representation"] --> X["Polymorphic Exploration"]
+        X --> T["Transformation Operators"]
+        T --> S["Synthesis"]
+        S --> P["Prediction Manager / immutable prediction_id"]
+    end
+    subgraph OBS["Independent evidence and validation"]
+        O["Observation Manager / independent observation_id"] --> V["Validation Engine / PASS · FAIL · UNKNOWN"]
+    end
+    P --> V
+    V --> A["Error Attribution Engine"]
+    A --> D{"Update target?"}
+    D -->|L1| SU["Recursive State Updater / Concept-Candidate state"]
+    D -->|L2| MR["Model Revision Engine / Schema-Operators-Search-Validator"]
+    D -->|L3| AR["Architecture Review / Alternative representation"]
+    SU --> R["Re-exploration"]
+    MR --> VM["Versioned candidate model / Regression + held-out tests"]
+    AR --> VM
+    VM --> G{"Independent acceptance?"}
+    G -->|PASS| PR["Promote new version"]
+    G -->|FAIL| RB["Rollback to known-good version"]
+    PR --> R
+    RB --> R
+    R --> X
+    A --> MEM[("Append-only provenance / error memory")]
+    V --> MEM
+~~~
+
+### RCFE control invariants
+
+1. Prediction records are immutable; corrections create new versions.
+2. Observations are independent of the model output being evaluated.
+3. State update, parameter update, model-structure revision and architecture revision are distinct scopes.
+4. Structural revisions require a staged version and independent acceptance.
+5. Failed revisions roll back; recursion is bounded and budgeted.
+6. Counterexamples, rejected hypotheses and unresolved errors remain in provenance.
