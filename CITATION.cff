@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this project, please cite the repository and the relevant primary research sources listed in docs/research/literature-review.md."
+title: "Polymorphic Cognition Engine"
+type: software
+authors:
+  - name: "Project contributors"
+license: MIT
+version: 0.1.0
+date-released: 2026-12-15
