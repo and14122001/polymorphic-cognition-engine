@@ -99,3 +99,70 @@ Every candidate should include:
 - `rejection_reasons`
 
 The engine must support abstention when evidence is insufficient.
+## 6. Recursive Cognitive Feedback Engine (RCFE)
+
+**RCFE is a cross-cutting control and learning mechanism of PCE, not a post-processing memory feature.** It closes the loop between concept generation, prediction, independent observation, validation, error attribution, correction, and renewed exploration.
+
+### 6.1 Bidirectional cognitive loop
+
+- **Forward path:** Concept Representation → Polymorphic Exploration → Transformation → Synthesis → Prediction.
+- **Backward path:** Independent Observation → Validation → Error Attribution → State / Model / Goal Correction → Re-exploration.
+
+Canonical cycle:
+
+~~~text
+OBSERVE → EXPLORE → TRANSFORM → PREDICT → VALIDATE
+        → ATTRIBUTE → CORRECT → RE-EXPLORE → RE-EVALUATE
+~~~
+
+A prediction is a versioned, immutable claim about an expected outcome. Validation must use observations, evidence, or experiments independent of the prediction-generating model. A model-generated statement cannot be recycled as an observation.
+
+### 6.2 Three distinct update targets
+
+1. **State Update (L1):** revise the current concept instance: attributes, relations, confidence, candidate feasibility, or context-specific affordances.
+2. **Model Revision (L2):** revise the reusable cognitive model: concept types, relation schema, transformation operators and preconditions, invariants, search policy, synthesis rules, or validation rules.
+3. **Architecture Revision (L3):** compare alternative representational or reasoning architectures when the current representation cannot adequately express the problem. Promote, retain, or roll back only after independent evaluation.
+
+A single failed candidate normally triggers diagnosis and possibly a state update; it does not automatically justify changing a reusable operator or the architecture. Repeated, attributable failure patterns may justify a model revision.
+
+### 6.3 Error attribution
+
+Initial categories: observation/evidence quality or distribution shift; concept decomposition or missing feature; representation/schema insufficiency; transformation operator precondition or invariant violation; exploration/search coverage; synthesis/blending conflict; prediction model or calibration; validator/simulator assumptions; goal/context/constraint ambiguity; execution/tool/runtime failure.
+
+An error may have multiple causes or remain unattributed. Preserve UNKNOWN rather than forcing a diagnosis.
+
+### 6.4 Abstract update model
+
+For prediction model f, concept state S, model parameters θ, and independently observed outcome y:
+
+~~~text
+ŷ_t = f(S_t, θ_t, M_t)
+e_t = y_t - ŷ_t
+S_(t+1) = U_state(S_t, e_t, evidence_t)
+θ_(t+1) = U_parameter(θ_t, e_t, evidence_t)
+M_(t+1) = U_model(M_t, attribution_t, evidence_t)
+~~~
+
+These are typed update functions, not a claim that symbolic concept structures can be safely updated by vector addition or gradient descent. Structural revisions require explicit diffs, rationale, versioning, and tests.
+
+### 6.5 Anti-self-confirmation invariants
+
+- Immutable prediction records: never overwrite the original prediction after observing the outcome.
+- Independent observations: distinguish observed data from generated hypotheses and simulated outcomes.
+- Provenance: retain evidence references, timestamps, source quality, and transformation lineage.
+- Versioned model: every promoted revision receives a new model/version identifier.
+- Independent evaluation: do not validate a revision only on the examples that motivated it.
+- Rollback: preserve the prior known-good model and a reversible promotion record.
+- Counterexamples and exploration diversity: retain disconfirming evidence and reserve exploration budget for alternatives not selected by the current model.
+- Bounded recursion: enforce iteration, time, tool, and compute budgets; stop on non-improvement or unresolved uncertainty.
+
+### 6.6 Research status
+
+RCFE as a PCE-wide integration is an **INTEGRATION_HYPOTHESIS**. Recursive estimation, prediction-error learning, and model-structure selection are established research areas; their combination into a polymorphic concept engine and its claimed benefits remain to be tested. No claim of autonomous self-improvement is made until controlled, held-out experiments demonstrate it.
+
+### 6.7 Research references
+
+- Pillonetto, Chen & Ljung (2026), *A unified view of system identification in the learning era*, Nature Reviews Electrical Engineering: https://www.nature.com/articles/s44287-026-00345-z
+- Neacsu et al. (2026), *Reviewing Structure Learning in and Out of the Active Inference Framework*, Minds and Machines: https://link.springer.com/article/10.1007/s11023-026-09787-8
+- Friston et al. (2026), *Active inference and artificial reasoning*, Nature Communications: https://doi.org/10.1038/s41467-026-77209-5
+- Lotfi et al. (2026), *A two-stage learning framework for piecewise affine system identification*, ISA Transactions: https://doi.org/10.1016/j.isatra.2026.09.038
