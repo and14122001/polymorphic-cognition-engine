@@ -57,7 +57,10 @@ Exception states remain: NEEDS_INPUT, WAITING_APPROVAL, PARTIAL, FAILED, CANCELL
 | MODEL_REVISION_PROPOSED → MODEL_REVISION_TESTED | Isolated candidate version passes schema, unit and safety prechecks. |
 | MODEL_REVISION_TESTED → MODEL_PROMOTED | Held-out, regression and adversarial acceptance thresholds pass; prior version remains recoverable. |
 | MODEL_REVISION_TESTED → ROLLBACK | Any critical gate fails or evidence is insufficient. |
-| ATTRIBUTED → ARCHITECTURE_REVIEW | Separate offline experiment with explicit hypothesis and matched evaluation budget; never auto-promote or auto-retry the live task. |\n| CRITIQUED(revision required) → ATTRIBUTED | Critic supplies a concrete counterexample or failed criterion; persist evidence and attribution request. |
+| ATTRIBUTED → ARCHITECTURE_REVIEW | Separate offline experiment with explicit hypothesis and matched evaluation budget; never auto-promote or auto-retry the live task. |
+| STATE_UPDATED → RE-EXPLORED | New iteration ID; state diff and parent candidate lineage persisted; no shared model mutation. |
+| MODEL_PROMOTED → RE-EXPLORED | New model version and parent version recorded; re-run with bounded budget. |
+| ROLLBACK → RE-EXPLORED | Exact known-good version restored; re-run only if retry budget and stop policy permit. |\n| CRITIQUED(revision required) → ATTRIBUTED | Critic supplies a concrete counterexample or failed criterion; persist evidence and attribution request. |
 | RE-EXPLORED → EXPLORED | New iteration ID, parent links, bounded budget and reproducible seed where applicable. |
 | EVALUATED → COMPLETED | Acceptance criteria met; no unresolved critical safety failure. |
 
