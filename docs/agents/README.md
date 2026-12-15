@@ -42,7 +42,7 @@ L4 是跨多次任務與多個系統世代的 campaign-level evolution，不是�
 
 - [L4 架構定義與演化規則](../architecture/overview.md#610-l4--multi-generation-evolutionary-recursion)
 - [Evolution Campaign 狀態機](orchestration-and-state-machine.md#11-l4-evolution-campaign-state-machine)
-- [Evolution Controller 角色契約](agent-specifications.md#10-a-10-evolution-controller)
+- [Evolution Controller 角色契約](agent-specifications.md#a-10-evolution-controller)
 - [L4 實作階段](implementation-plan.md#phase-h--l4-multi-generation-evolution)
 - [L4 驗收規格](testing-and-acceptance.md#87-l4-multi-generation-evolution-acceptance)
 
