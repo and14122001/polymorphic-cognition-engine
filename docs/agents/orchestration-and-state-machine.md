@@ -126,3 +126,62 @@ Set max_recursive_cycles, max_model_revisions_per_run, max_reexploration_candida
 ### 10.5 Canonical lifecycle ownership
 
 Section 2 is the only canonical state machine. This section defines record semantics and safeguards only; it does not introduce a second lifecycle. Architecture diagrams, README and roadmap must link to Section 2.
+
+
+## 11. L4 Evolution Campaign State Machine
+
+This is a separate **campaign-level** state machine, not a second task lifecycle. Each generation contains one or more ordinary PCE task runs, and every task run must still pass the canonical lifecycle in Section 2. The Evolution Controller cannot bypass task-level RCFE gates.
+
+~~~text
+CAMPAIGN_CREATED → BASELINE_FROZEN → POPULATION_INITIALIZED
+ → VARIANTS_GENERATED → COMPATIBILITY_CHECKED → SANDBOX_EVALUATED
+ → PARETO_SELECTED → DIVERSITY_ARCHIVE_UPDATED
+ → CHALLENGER_VALIDATED
+ → GENERATION_COMMITTED → NEXT_GENERATION
+
+Any critical gate failure → VARIANT_REJECTED / GENERATION_ROLLBACK
+Budget exhausted / no improvement / safety stop → CAMPAIGN_STOPPED
+~~~
+
+### 11.1 Campaign and generation records
+
+Required records:
+- campaign_id, generation_id, parent_generation_id;
+- system_genome_id, parent_genome_ids, immutable genome hash and typed diff;
+- mutation/recombination operator, operator version, random seed and trace;
+- benchmark_manifest_id, evaluator_version, data split identifiers;
+- fitness_vector, hard_constraint_results, Pareto membership and archive niche;
+- compute/token/tool/time/cost budget and actual consumption;
+- generation decision, approval record, rollback target and stop_reason.
+
+### 11.2 Legal transition gates
+
+| Transition | Required gate |
+|---|---|
+| CAMPAIGN_CREATED → BASELINE_FROZEN | Freeze champion genome, benchmark manifest, evaluator and resource budget. |
+| BASELINE_FROZEN → POPULATION_INITIALIZED | Seed population with champion and bounded, lineage-tracked variants. |
+| POPULATION_INITIALIZED → VARIANTS_GENERATED | Typed mutation/recombination; preserve parent IDs and random seeds. |
+| VARIANTS_GENERATED → COMPATIBILITY_CHECKED | Schema, interface, dependency and safety compatibility pass. |
+| COMPATIBILITY_CHECKED → SANDBOX_EVALUATED | Isolated execution; no production secrets, write access or uncontrolled network. |
+| SANDBOX_EVALUATED → PARETO_SELECTED | Compute full fitness vectors; enforce hard safety/correctness floors. |
+| PARETO_SELECTED → DIVERSITY_ARCHIVE_UPDATED | Preserve non-dominated candidates and underrepresented capability niches. |
+| DIVERSITY_ARCHIVE_UPDATED → CHALLENGER_VALIDATED | Run frozen held-out, adversarial, regression and OOD tests with matched compute budgets. |
+| CHALLENGER_VALIDATED → GENERATION_COMMITTED | Cross-task improvement, capability retention and all safety gates pass; approval policy satisfied. |
+| GENERATION_COMMITTED → NEXT_GENERATION | Commit immutable generation manifest; use accepted genomes as parents for next generation. |
+| Any pre-commit state → VARIANT_REJECTED | Critical incompatibility, safety failure or invalid provenance. |
+| CHALLENGER_VALIDATED → GENERATION_ROLLBACK | Regression, insufficient evidence or failed acceptance; restore prior accepted generation. |
+| Any active state → CAMPAIGN_STOPPED | Budget exhausted, no improvement, safety stop or explicit cancellation. |
+
+### 11.3 Multi-generation claim requirements
+
+- At least three consecutive committed generations; report every attempted and rejected generation.
+- A compute-matched fixed-system baseline and frozen evaluation protocol.
+- Held-out tasks, adversarial cases and OOD transfer probes never used for mutation or selection.
+- Improvement must persist across generations and not be explained only by more tokens, candidates, tools or compute.
+- Measure capability retention, forgetting, safety, diversity and cost alongside task performance.
+- Keep evaluator and hidden test data outside candidate-controlled mutation.
+- The Evolution Controller itself may not unilaterally change promotion policy or authorize production deployment.
+
+### 11.4 Stop and rollback
+
+Stop if safety floors fail, independent evidence is insufficient, no meaningful improvement persists, diversity collapses, catastrophic forgetting exceeds threshold, or campaign budget is exhausted. Preserve all attempted generations and negative results. Roll back to the last accepted generation; never delete lineage or rewrite historical fitness records.
