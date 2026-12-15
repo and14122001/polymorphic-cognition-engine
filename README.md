@@ -28,7 +28,7 @@ PCE 研究一種面向創造性推理的運算架構：輸入物件、材料、�
 
 ## 初步架構
 
-```text
+~~~text
 Input / Perception
        |
 Concept Decomposition
@@ -50,40 +50,46 @@ Grounding & Falsification
 (physics, materials, causal consistency, task constraints, simulation/evidence)
        |
 Evaluation + Memory Update
-```
+~~~
 
-完整設計見 [`docs/architecture/overview.md`](docs/architecture/overview.md)。
+完整設計見 [docs/architecture/overview.md](docs/architecture/overview.md)。
+
+## AI Agent 建構文件
+
+Agent 架構、角色契約、狀態機、工具安全、實作計畫與驗收規格集中於 [docs/agents/](docs/agents/README.md)。
+
+核心決策：採中央 Orchestrator 管理狀態與預算，專業 Agent 以結構化輸出協作；MVP 先實作四個 runtime roles，不先建立龐大 Agent Swarm。Agent framework 與模型供應商保持可替換。
 
 ## 研究狀態標籤
 
 | 標籤 | 意義 |
 |---|---|
-| `ESTABLISHED` | 有同行評審或可重現研究支持的背景方法 |
-| `REPRODUCED` | 本專案已按公開方法重現並記錄 |
-| `INTEGRATION_HYPOTHESIS` | 將已知方法組合的新設計，尚待驗證 |
-| `NOVEL_HYPOTHESIS` | 本專案提出、尚未驗證的新機制 |
-| `FAILED` | 實驗未達預設標準，保留結果與原因 |
+| ESTABLISHED | 有同行評審或可重現研究支持的背景方法 |
+| REPRODUCED | 本專案已按公開方法重現並記錄 |
+| INTEGRATION_HYPOTHESIS | 將已知方法組合的新設計，尚待驗證 |
+| NOVEL_HYPOTHESIS | 本專案提出、尚未驗證的新機制 |
+| FAILED | 實驗未達預設標準，保留結果與原因 |
 
 ## 開發狀態
 
-目前僅建立研究文件與最小 Python 套件骨架，尚無可宣稱有效的認知引擎。開發任務與驗收條件見 [`ROADMAP.md`](ROADMAP.md) 及 [`docs/experiments/benchmark-plan.md`](docs/experiments/benchmark-plan.md)。
+目前已有研究文件與最小 Python 套件骨架；核心推理與 Agent runtime 尚未實作。開發任務與驗收條件見 [ROADMAP.md](ROADMAP.md)、[docs/experiments/benchmark-plan.md](docs/experiments/benchmark-plan.md) 及 [docs/agents/](docs/agents/README.md)。
 
 ## 快速開始（骨架）
 
-```bash
+~~~bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e ".[dev]"
 pytest
-```
+~~~
 
 ## 文獻與引用
 
-核心文獻索引：[ `docs/research/literature-review.md`](docs/research/literature-review.md)  
-BibTeX：[ `CITATION.cff`](CITATION.cff)
+核心文獻索引：[docs/research/literature-review.md](docs/research/literature-review.md)  
+Citation metadata：[CITATION.cff](CITATION.cff)
 
 請引用原始論文，不要把本專案的研究假說當成已驗證成果。
 
 ## 授權
 
-MIT，見 [`LICENSE`](LICENSE)。
+MIT，見 [LICENSE](LICENSE)。
