@@ -9,13 +9,15 @@
 
 **Exit criteria:** every proposed module has a falsifiable hypothesis, inputs/outputs, baseline, and failure condition.
 
-## Milestone 1 — Concept representation
+## Milestone 1 — Concept representation and immutable contracts
 - [ ] Define typed concept schema: entity, part, property, relation, affordance, constraint, context, goal.
 - [ ] Implement concept decomposition interface.
 - [ ] Implement provenance and confidence tracking.
 - [ ] Add JSON schema validation and serialization tests.
+- [ ] Define versioned Prediction, Observation, ValidationResult and ErrorAttribution contracts.
+- [ ] Distinguish measured, externally sourced, simulated and model-generated records.
 
-**Exit criteria:** unfamiliar objects can be represented without assuming canonical use.
+**Exit criteria:** unfamiliar objects can be represented without assuming canonical use; prediction and observation records are typed and epistemically distinguishable.
 
 ## Milestone 2 — Classical exploration baseline
 - [ ] Implement typed graph and weighted edges.
@@ -28,64 +30,72 @@
 ## Milestone 3 — Goal-conditioned conceptual blending
 - [ ] Implement goal/context-conditioned feature selection.
 - [ ] Implement affordance composition.
-- [ ] Implement prediction-error / constraint feedback loop.
 - [ ] Add counterfactual and constraint-change tasks.
+- [ ] Preserve source-feature lineage and unresolved conflicts.
 
 **Exit criteria:** measurable improvement over unconditioned blending on held-out tasks.
 
-## Milestone 4 — Quantum-inspired path interaction
+## Milestone 4 — Grounding and independent validation
+- [ ] Add material / geometry / force / energy constraint adapters.
+- [ ] Add simulator or rule-based feasibility checks.
+- [ ] Separate factual evidence from generated hypotheses.
+- [ ] Define independent observation criteria and PASS / FAIL / UNKNOWN semantics.
+- [ ] Add adversarial tests for physically impossible suggestions.
+
+**Exit criteria:** novelty gains do not cause unacceptable feasibility or safety regressions; validation cannot self-confirm generated predictions.
+
+## Milestone 5 — Recursive Cognitive Feedback Engine (RCFE)
+RCFE is a core cross-cutting control and learning layer, not a Memory feature and not dependent on quantum-inspired exploration.
+
+- [ ] Implement immutable prediction and append-only observation records.
+- [ ] Implement validation results and multi-cause / UNKNOWN error attribution.
+- [ ] Implement L1 scoped state updates with versioned diffs.
+- [ ] Implement bounded re-exploration and re-evaluation.
+- [ ] Implement L2 staged model revisions for schemas, operators, search, synthesis and validators.
+- [ ] Require held-out, adversarial and regression gates before model promotion.
+- [ ] Implement exact rollback to the prior known-good model version.
+- [ ] Define L3 alternative-architecture research protocol with isolated experimental branches.
+- [ ] Add deterministic replay, recursion budgets and explicit stop reasons.
+
+**Exit criteria:** one complete prediction → independent observation → validation → attribution → scoped correction → re-exploration → independent re-evaluation cycle passes immutable-history, no-self-confirmation, regression, rollback and replay tests.
+
+## Milestone 6 — Quantum-inspired path interaction (independent research track)
 - [ ] Implement complex-amplitude semantic walk as a separate experimental backend.
 - [ ] Compare with matched classical diffusion and random-walk baselines.
 - [ ] Test phase assignment sensitivity and normalization.
 - [ ] Run ablations: no phase, random phase, learned phase, fixed phase.
 
-**Exit criteria:** statistically reliable gain on preregistered metrics, not merely more entropy or farther exploration.
+**Exit criteria:** statistically reliable gain on preregistered metrics, not merely more entropy or farther exploration. RCFE must work with the classical baseline; no quantum backend is a prerequisite.
 
-## Milestone 5 — Grounding and validation
-- [ ] Add material / geometry / force / energy constraint adapters.
-- [ ] Add simulator or rule-based feasibility checks.
-- [ ] Separate factual evidence from generated hypotheses.
-- [ ] Add adversarial tests for physically impossible suggestions.
-
-**Exit criteria:** novelty gains do not cause unacceptable feasibility or safety regressions.
-
-## Milestone 6 — LLM and Agent runtime integration
+## Milestone 7 — LLM and Agent runtime integration
 - [ ] Define model-agnostic adapter.
 - [ ] Implement Orchestrator state machine, budgets and event log.
 - [ ] Implement four-role MVP: Orchestrator, Analyst, Explorer, Validator.
 - [ ] Add OpenAI-compatible local endpoint adapter after endpoint contract tests.
 - [ ] Add model/provider fallback with schema and quality gates.
 - [ ] Evaluate model-only, single-agent PCE and multi-agent PCE.
+- [ ] Integrate RCFE services through deterministic Orchestrator-controlled transitions.
 
-**Exit criteria:** end-to-end run is reproducible from manifest; agent split demonstrates measurable value.
+**Exit criteria:** end-to-end run is reproducible from manifest; agent split demonstrates measurable value; no Agent can bypass RCFE transition gates.
 
-## Milestone 7 — Memory and compression research
+## Milestone 8 — Memory and compression research
 - [ ] Establish uncompressed memory baseline.
+- [ ] Preserve append-only predictions, observations, attribution and model-version lineage.
 - [ ] Evaluate vector quantization separately from reasoning quality.
 - [ ] Test TurboQuant-compatible storage only where implementation/license permits.
 - [ ] Measure retrieval fidelity, latency, memory and downstream reasoning.
 
-**Exit criteria:** compression does not materially degrade concept provenance or retrieval fidelity.
+**Exit criteria:** compression does not materially degrade concept provenance, immutable history or retrieval fidelity.
 
-## Milestone 8 — Release
+## Milestone 9 — Release
 - [ ] Public benchmark card and dataset documentation.
 - [ ] Reproduction scripts and environment lock.
 - [ ] Model/data cards and limitations.
 - [ ] Versioned technical report and release checklist.
+- [ ] Publish negative results and known failure modes.
+
+**Exit criteria:** all critical tests pass; RCFE capability and limitations are described accurately; no unverified autonomous self-improvement claims.
 
 ## Agent development documentation
 
 See [docs/agents/README.md](docs/agents/README.md) for architecture, role contracts, orchestration state machine, tool security, implementation plan and acceptance tests.
-## Milestone 9 — Recursive Cognitive Feedback Engine (RCFE) — core capability
-
-- [ ] Define immutable Prediction, independent Observation, ValidationResult and ErrorAttribution schemas.
-- [ ] Implement append-only provenance and versioned concept/candidate state.
-- [ ] Implement L1 scoped state recursion.
-- [ ] Implement error attribution with multi-cause and UNKNOWN outcomes.
-- [ ] Implement L2 staged model revisions for schemas, operators, search, synthesis and validators.
-- [ ] Add held-out, adversarial and regression evaluation gates.
-- [ ] Add model promotion, rollback, checkpoint and deterministic replay.
-- [ ] Define L3 alternative-architecture research protocol.
-- [ ] Add bounded recursion and explicit stop reasons.
-
-**Exit criteria:** one end-to-end recursive correction cycle passes immutable-history, independent-observation, attribution, state/model-scope, held-out evaluation, rollback and replay tests. RCFE is a core cross-cutting capability; it must not be deferred to the Memory milestone.
