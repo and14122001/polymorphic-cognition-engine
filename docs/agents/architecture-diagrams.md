@@ -25,6 +25,7 @@ flowchart TB
     P --> G["M6 Grounding and evidence checks"]
     G --> OBS["Independent Observation Manager"]
     OBS --> V["Validation Engine / PASS · FAIL · UNKNOWN"]
+    V -->|PASS| CR["Critique and Evaluation"]
     CR --> OUT["Final report / candidates / evidence / limits"]
 
     subgraph RCFE["RCFE cross-cutting recursive feedback control plane"]
@@ -180,3 +181,52 @@ flowchart LR
 7. Failed revisions restore the exact known-good version.
 8. All recursive loops have bounded cycle, candidate, time, token, tool and cost budgets.
 9. Counterexamples, rejected candidates, UNKNOWN outcomes and rollback events remain queryable.
+
+
+## 8. L4 跨世代演化控制圖
+
+~~~mermaid
+flowchart TB
+  subgraph TASK["Task-level PCE / RCFE"]
+    T["Task Orchestrator"] --> R["Validated task runs"]
+    R --> E["Evidence, outcomes, failure attribution"]
+  end
+
+  subgraph EVO["L4 Evolution Controller — campaign-level"]
+    B["Freeze baseline + evaluator + budgets"]
+    P["Population of versioned SystemGenomes"]
+    V["Typed mutation / recombination"]
+    C["Compatibility and sandbox checks"]
+    F["Multi-objective fitness evaluation"]
+    Q["Pareto selection + Quality-Diversity archive"]
+    H["Held-out / adversarial / OOD challenger gate"]
+    G["Commit generation or rollback"]
+    B --> P --> V --> C --> F --> Q --> H --> G
+    G -->|accepted parents| P
+  end
+
+  E -->|validated history only| P
+  H -->|task suites| T
+  G -->|approved champion version| T
+  G -->|rejected generation| B
+~~~
+
+L4 consumes validated, provenance-complete outcomes from task runs. It may create new candidate SystemGenomes, but every candidate must return through the ordinary task-level RCFE validation and evaluation gates. The generation loop is not an infinite task retry loop.
+
+## 9. L4 演化資料血緣
+
+~~~mermaid
+flowchart LR
+  P1["Parent SystemGenome"] --> M["Typed mutation / recombination"]
+  P2["Parent SystemGenome"] --> M
+  M --> C["Child SystemGenome + immutable diff"]
+  C --> R["Sandbox run manifests"]
+  R --> F["Fitness vector + hard constraints"]
+  F --> S["Pareto set / QD archive"]
+  S --> H["Independent challenger evaluation"]
+  H -->|pass| G["Committed generation"]
+  H -->|fail| X["Rejected / rollback"]
+  G -->|parent lineage| M
+~~~
+
+The per-task state machine remains authoritative for each sandbox run; L4 only governs the population and generation lifecycle.
