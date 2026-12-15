@@ -25,7 +25,6 @@ flowchart TB
     P --> G["M6 Grounding and evidence checks"]
     G --> OBS["Independent Observation Manager"]
     OBS --> V["Validation Engine / PASS · FAIL · UNKNOWN"]
-    V --> CR["Critique and Evaluation"]
     CR --> OUT["Final report / candidates / evidence / limits"]
 
     subgraph RCFE["RCFE cross-cutting recursive feedback control plane"]
@@ -33,17 +32,20 @@ flowchart TB
       SU["L1 State Updater"]
       MR["L2 Staged Model Revision"]
       AR["L3 Offline Architecture Review"]
+      HR["Explicit research / human approval gate"]
       EV["Held-out / regression / adversarial re-evaluation"]
-      RB["Promotion or exact rollback"]
+      RB["Promote model version or exact rollback"]
       AT --> SU
       AT --> MR
       AT --> AR
       MR --> EV --> RB
-      AR --> EV
+      AR --> HR
     end
     V -->|FAIL| AT
+    CR -->|revision required| AT
     SU -->|new iteration| O
     RB -->|approved model version| O
+    HR -.->|separate approved experiment only| O
     V -->|PASS| CR
     V -->|UNKNOWN| STOP["PARTIAL / NEEDS_INPUT / bounded retry"]
 
