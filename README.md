@@ -26,33 +26,29 @@ PCE 研究一種面向創造性推理的運算架構：輸入物件、材料、�
 - **量子啟發不等於量子硬體**：複數振幅／干涉是可選的經典模擬模型，不宣稱量子優勢。
 - **壓縮不是創造力**：TurboQuant 僅列為向量／記憶壓縮研究支線，不作為認知能力來源。
 
-## 初步架構
+## 主架構：Forward Cognition + Recursive Feedback
+
+PCE 採用雙向認知架構。正向路徑建立與探索概念；反向路徑根據獨立觀察和驗證誤差，修正概念狀態、認知模型，必要時提出替代架構。
 
 ~~~text
-Input / Perception
-       |
-Concept Decomposition
-(parts, properties, relations, affordances, constraints)
-       |
-Polymorphic State Space
-(multiple interpretations / role hypotheses / contexts)
-       |
-Exploration Operators
-(transform / split / merge / invert / scale / transfer / relax)
-       |
-Path Interaction
-(classical graph diffusion baseline; optional complex-amplitude interference)
-       |
-Concept Synthesis
-(candidate structure + provenance + predicted affordances)
-       |
-Grounding & Falsification
-(physics, materials, causal consistency, task constraints, simulation/evidence)
-       |
-Evaluation + Memory Update
+FORWARD
+Input → Decomposition → Polymorphic States → Exploration
+      → Transformation → Goal-conditioned Synthesis → Prediction
+                                                       |
+                                                       v
+BACKWARD                                      Independent Observation
+      ← Re-exploration ← Scoped Correction ← Attribution ← Validation
 ~~~
 
-完整設計見 [docs/architecture/overview.md](docs/architecture/overview.md)。
+RCFE（Recursive Cognitive Feedback Engine）是橫跨 M1–M7 的控制與學習層，不是 Memory 的附屬功能：
+
+- **L1 Candidate Recursion：** 修正當前任務的概念狀態與候選，不改動共用模型。
+- **L2 Model Recursion：** 依據可重現的錯誤模式，提出 schema、算子、搜尋、融合或驗證規則修正；必須先隔離測試，再獨立驗收。
+- **L3 Architecture Recursion：** 當既有表示不足時，建立競爭性概念表示／推理架構，離線比較，不自動替換正式架構。
+
+每次遞迴都必須保留不可變預測、獨立觀察、誤差歸因、版本差異、證據血緣與停止原因。模型不得把自己的預測當成觀察；失敗修正必須可 Rollback。
+
+完整規格見 [Architecture Overview](docs/architecture/overview.md)、[RCFE 狀態機](docs/agents/orchestration-and-state-machine.md) 與 [架構圖](docs/agents/architecture-diagrams.md)。
 
 ## AI Agent 建構文件
 
@@ -93,29 +89,3 @@ Citation metadata：[CITATION.cff](CITATION.cff)
 ## 授權
 
 MIT，見 [LICENSE](LICENSE)。
-## 核心閉環：Recursive Cognitive Feedback Engine（RCFE）
-
-PCE 不只產生並驗證概念，還必須能從驗證誤差反向修正自身認知。RCFE 是橫跨整個引擎的控制與學習機制，不是 Memory 的附屬功能。
-
-~~~text
-概念表示 → 多態探索 → 變形／融合 → 預測
-   ↑                         ↓
-重新探索 ← 修正 ← 誤差歸因 ← 獨立觀察與驗證
-~~~
-
-RCFE 分成三種不同層級：
-- **L1 Candidate Recursion：** 修正當前任務的概念狀態與候選。
-- **L2 Model Recursion：** 根據可重現的錯誤模式，修正概念 schema、變形算子、搜尋、融合或驗證規則。
-- **L3 Architecture Recursion：** 當既有概念表示不足時，提出替代表示／認知架構並以獨立實驗比較。
-
-核心防自我欺騙規則：預測不可覆寫；觀察必須獨立；模型推測不能當作觀察；狀態更新與模型結構修正分開；模型升級須通過 held-out、回歸與反方測試；失敗可 Rollback；所有遞迴均有預算與停止條件。
-
-完整規格：
-- [RCFE architecture and research framing](docs/architecture/overview.md#6-recursive-cognitive-feedback-engine)
-- [Agent system integration](docs/agents/agent-system-architecture.md#11-recursive-cognitive-feedback-engine-rcfe)
-- [RCFE state machine](docs/agents/orchestration-and-state-machine.md#10-recursive-cognitive-feedback-engine-rcfe-state-machine)
-- [RCFE architecture diagram](docs/agents/architecture-diagrams.md#7-rcfe-正向認知與反向遞迴更新)
-- [Implementation plan](docs/agents/implementation-plan.md#7-phase-g--recursive-cognitive-feedback-engine-rcfe)
-- [Acceptance tests](docs/agents/testing-and-acceptance.md#8-rcfe-recursive-update-acceptance)
-
-RCFE 的整合屬於 INTEGRATION_HYPOTHESIS，尚未實作或驗證為有效的自主自我改進系統。
