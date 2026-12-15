@@ -4,45 +4,64 @@
 
 以確定性狀態機包住模型驅動子任務。模型可以提出計畫，但 Runtime 必須驗證計畫並在明確限制下執行。
 
-## 2. 狀態流程
+## 2. Canonical integrated state lifecycle
+
+This is the single authoritative task lifecycle for PCE, including RCFE. Other documents and diagrams must conform to it; they must not define competing state machines.
 
 ~~~text
-RECEIVED
- -> NORMALIZED
- -> PLANNED
- -> DECOMPOSED
- -> EXPLORED
- -> TRANSFORMED
- -> SYNTHESIZED
- -> GROUNDED
- -> CRITIQUED
- -> EVALUATED
- -> COMPLETED
+RECEIVED → NORMALIZED → PLANNED → DECOMPOSED → EXPLORED
+ → TRANSFORMED → SYNTHESIZED → PREDICTED → GROUNDED
+ → OBSERVED → VALIDATED
+
+VALIDATED(PASS) → CRITIQUED → EVALUATED → COMPLETED
+
+VALIDATED(FAIL) → ATTRIBUTED → one scoped correction path:
+  STATE_UPDATED
+  MODEL_REVISION_PROPOSED → MODEL_REVISION_TESTED
+      → MODEL_PROMOTED | ROLLBACK
+  ARCHITECTURE_REVIEW (offline branch; approval required)
+  → RE-EXPLORED → EXPLORED (new iteration_id; preserve parent lineage)
+
+VALIDATED(UNKNOWN) → PARTIAL | NEEDS_INPUT | bounded retry
 ~~~
 
-例外狀態：
-- NEEDS_INPUT：缺少必要目標或情境。
-- WAITING_APPROVAL：工具或動作需要人工核准。
-- PARTIAL：已有有用結果，但必要階段不可用。
-- FAILED：不可恢復的執行或 schema 錯誤。
-- CANCELLED：使用者或操作者取消。
+**State meanings and invariants**
+- PREDICTED: persist immutable prediction before outcome is observed.
+- GROUNDED: collect/check relevant evidence and domain constraints; generated hypotheses remain distinct from facts.
+- OBSERVED: persist independent outcome/evidence. Simulation outputs are labeled simulated, not physical measurements.
+- VALIDATED: apply predeclared criteria; only PASS / FAIL / UNKNOWN.
+- ATTRIBUTED: record one or more likely error causes, confidence and evidence; UNKNOWN attribution is allowed.
+- STATE_UPDATED: update only the current task/candidate state.
+- MODEL_REVISION_PROPOSED: stage a versioned structural patch; active model remains unchanged.
+- MODEL_REVISION_TESTED: run schema, unit, regression, held-out, adversarial and safety gates.
+- MODEL_PROMOTED: activate a new model version only after all required gates pass.
+- ROLLBACK: reject the staged version and restore the exact prior known-good version.
+- ARCHITECTURE_REVIEW: create an offline alternative-representation experiment; never mutate the live architecture automatically.
+- RE-EXPLORED: create a new iteration linked to parent state/model versions; it re-enters EXPLORED, not an untracked side loop.
 
-## 3. 狀態轉移閘門
+Exception states remain: NEEDS_INPUT, WAITING_APPROVAL, PARTIAL, FAILED, CANCELLED, STOPPED_NO_IMPROVEMENT, BUDGET_EXHAUSTED. UNKNOWN must never silently become PASS.
 
-| 轉移 | 條件 |
+## 3. State transition gates
+
+| Transition | Required gate |
 |---|---|
-| RECEIVED → NORMALIZED | 輸入 schema 有效 |
-| NORMALIZED → PLANNED | 目標與限制已解析或標記未知 |
-| PLANNED → DECOMPOSED | Runtime 核准預算與階段 |
-| DECOMPOSED → EXPLORED | 至少一個 typed concept state |
-| EXPLORED → TRANSFORMED | 候選分支未超出預算 |
-| TRANSFORMED → SYNTHESIZED | operator 前置條件通過 |
-| SYNTHESIZED → GROUNDED | 候選 schema 與 provenance 有效 |
-| GROUNDED → CRITIQUED | 硬性限制均有 PASS／FAIL／UNKNOWN |
-| CRITIQUED → EVALUATED | 反例已處理或明確保留 |
-| EVALUATED → COMPLETED | 停止條件成立且報告完成 |
+| RECEIVED → NORMALIZED | Input schema and task identity valid. |
+| SYNTHESIZED → PREDICTED | Immutable prediction ID, input snapshot, model/version, uncertainty and criteria persisted. |
+| PREDICTED → GROUNDED | Evidence requests and constraint checks retain provenance and epistemic type. |
+| GROUNDED → OBSERVED | Observation has timestamp, source type and independence declaration; no prediction reused as observation. |
+| OBSERVED → VALIDATED | Predeclared criteria; result exactly PASS / FAIL / UNKNOWN. |
+| VALIDATED(PASS) → CRITIQUED | Required grounding and validation evidence present; uncertainty disclosed. |
+| VALIDATED(FAIL) → ATTRIBUTED | Error taxonomy, supporting evidence and attribution confidence persisted. |
+| ATTRIBUTED → STATE_UPDATED | Update scope is task-local; shared schema/operator/model hashes unchanged. |
+| ATTRIBUTED → MODEL_REVISION_PROPOSED | Repeated attributable pattern or strong independent evidence; explicit patch and parent version. |
+| MODEL_REVISION_PROPOSED → MODEL_REVISION_TESTED | Isolated candidate version passes schema, unit and safety prechecks. |
+| MODEL_REVISION_TESTED → MODEL_PROMOTED | Held-out, regression and adversarial acceptance thresholds pass; prior version remains recoverable. |
+| MODEL_REVISION_TESTED → ROLLBACK | Any critical gate fails or evidence is insufficient. |
+| ATTRIBUTED → ARCHITECTURE_REVIEW | Separate offline experiment with explicit hypothesis and matched evaluation budget. |
+| RE-EXPLORED → EXPLORED | New iteration ID, parent links, bounded budget and reproducible seed where applicable. |
+| EVALUATED → COMPLETED | Acceptance criteria met; no unresolved critical safety failure. |
 
-失敗閘門可退回前一階段一次，並記錄修正理由。不得無限修復循環。
+No Agent or model may skip, forge or directly authorize a transition. Orchestrator validates every transition against persisted state and event history.
 
 ## 4. 預算契約
 
@@ -81,60 +100,26 @@ RECEIVED
 ## 9. 人工核准
 
 以下動作必須先取得明確核准：對外傳訊、發布或刪除內容、寫入使用者系統、花費金錢、建立付費資源、執行可接觸主機或網路的任意程式、存取未經同意的敏感資料。
-## 10. Recursive Cognitive Feedback Engine (RCFE) state machine
+## 10. RCFE record, correction and recursion contract
 
-RCFE extends the forward state machine; it does not bypass the existing gates.
+### 10.1 Immutable record contract
 
-~~~text
-... → SYNTHESIZED → PREDICTED → OBSERVED → VALIDATED → ATTRIBUTED
-                                                     |
-                      +------------------------------+----------------+
-                      |                              |                |
-                   STATE UPDATE                 MODEL REVISION   ARCHITECTURE REVIEW
-                      |                              |                |
-                      +------------------------------+----------------+
-                                                     |
-                                                RE-EXPLORED
-                                                     |
-                                                RE-EVALUATED
-                                                  /       \
-                                              PROMOTE   ROLLBACK
-                                                  \       /
-                                                   COMPLETED
-~~~
+Predictions, observations, validation results and attribution records are append-only. Corrections create child records with parent references; they never overwrite the original record.
 
-### 10.1 New states
+A Prediction includes expected outcome, uncertainty, input snapshot/hash, model/version, timestamp and predeclared criteria. An Observation includes source type (MEASURED, EXTERNAL_SOURCE, SIMULATED, MODEL_GENERATED), source reference, collection time, payload and quality metadata. The validation policy must explicitly state which source types can independently validate each prediction class.
 
-- PREDICTED: immutable prediction record persisted.
-- OBSERVED: independent observation or evidence record persisted.
-- VALIDATED: predeclared validation criteria evaluated as PASS / FAIL / UNKNOWN.
-- ATTRIBUTED: error source classification recorded; multiple causes and UNKNOWN allowed.
-- CORRECTED: scoped candidate/state update applied.
-- MODEL_REVISION_PROPOSED: a versioned structural change is staged, not yet promoted.
-- RE-EXPLORED: candidates regenerated under the corrected state/model.
-- RE-EVALUATED: independent regression/held-out evaluation completed.
-- ROLLBACK: staged revision rejected and prior known-good version restored.
-- STOPPED_NO_IMPROVEMENT: bounded recursion ended without sufficient measured improvement.
+### 10.2 Error attribution taxonomy
 
-### 10.2 Transition gates
+Attribution considers evidence quality/distribution shift; decomposition/missing feature; representation/schema insufficiency; operator precondition/invariant; exploration coverage; synthesis conflict; prediction/calibration; validator/simulator assumptions; goal/context/constraint ambiguity; and execution/runtime failure. Multiple causes and UNKNOWN are valid.
 
-| Transition | Required gate |
-|---|---|
-| SYNTHESIZED → PREDICTED | Prediction schema valid; immutable ID; model and criteria versions recorded. |
-| PREDICTED → OBSERVED | Observation has independent provenance and timestamp; no generated prediction reused as evidence. |
-| OBSERVED → VALIDATED | Predeclared criteria; PASS / FAIL / UNKNOWN; uncertainty retained. |
-| VALIDATED → ATTRIBUTED | Error taxonomy applied; evidence and attribution confidence recorded. |
-| ATTRIBUTED → CORRECTED | Update target and scope explicitly selected; state updates cannot mutate shared model rules. |
-| ATTRIBUTED → MODEL_REVISION_PROPOSED | Evidence supports reusable failure pattern; explicit diff and rationale supplied. |
-| MODEL_REVISION_PROPOSED → RE-EXPLORED | Revision passes schema, unit, regression and safety prechecks in an isolated version. |
-| RE-EXPLORED → RE-EVALUATED | Same-budget comparison plus held-out and adversarial evaluation. |
-| RE-EVALUATED → PROMOTE | Pre-registered acceptance thresholds pass; no critical regression. |
-| RE-EVALUATED → ROLLBACK | Threshold fails, uncertainty is unacceptable, or safety/regression gate fails. |
+### 10.3 Update scope contract
 
-### 10.3 Immutable record contract
-
-Predictions and observations are append-only records. Corrections create new versions and link to prior records; they do not rewrite history. A prediction record includes expected outcome, uncertainty, model/version, input snapshot, timestamp and criteria. An observation record includes source type, source reference, collection time, measurement/evidence payload and quality metadata.
+Each correction declares exactly one primary scope: STATE, PARAMETER, MODEL_STRUCTURE or ARCHITECTURE. Coupled changes are separate linked patches. L1 state correction must not change shared schema/operator definitions. L2 model revisions remain staged until independent acceptance. L3 architecture work remains offline pending explicit approval.
 
 ### 10.4 Recursion limits and safety
 
-Set max_recursive_cycles, max_model_revisions_per_run, max_reexploration_candidates, time/token/tool budgets and minimum improvement thresholds. If evidence is insufficient, stop with UNKNOWN/PARTIAL rather than fabricate a correction. Keep the previous known-good model until independent acceptance passes. L3 architecture revision is an offline proposal/research branch by default, never an unreviewed live mutation.
+Set max_recursive_cycles, max_model_revisions_per_run, max_reexploration_candidates, wall-time/token/tool/cost budgets and minimum improvement thresholds. Stop with UNKNOWN, PARTIAL, STOPPED_NO_IMPROVEMENT or BUDGET_EXHAUSTED rather than fabricate a correction. Keep the known-good model active until promotion passes. Failed revisions rollback exactly.
+
+### 10.5 Canonical lifecycle ownership
+
+Section 2 is the only canonical state machine. This section defines record semantics and safeguards only; it does not introduce a second lifecycle. Architecture diagrams, README and roadmap must link to Section 2.
