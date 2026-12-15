@@ -76,3 +76,16 @@
 ## Agent development documentation
 
 See [docs/agents/README.md](docs/agents/README.md) for architecture, role contracts, orchestration state machine, tool security, implementation plan and acceptance tests.
+## Milestone 9 — Recursive Cognitive Feedback Engine (RCFE) — core capability
+
+- [ ] Define immutable Prediction, independent Observation, ValidationResult and ErrorAttribution schemas.
+- [ ] Implement append-only provenance and versioned concept/candidate state.
+- [ ] Implement L1 scoped state recursion.
+- [ ] Implement error attribution with multi-cause and UNKNOWN outcomes.
+- [ ] Implement L2 staged model revisions for schemas, operators, search, synthesis and validators.
+- [ ] Add held-out, adversarial and regression evaluation gates.
+- [ ] Add model promotion, rollback, checkpoint and deterministic replay.
+- [ ] Define L3 alternative-architecture research protocol.
+- [ ] Add bounded recursion and explicit stop reasons.
+
+**Exit criteria:** one end-to-end recursive correction cycle passes immutable-history, independent-observation, attribution, state/model-scope, held-out evaluation, rollback and replay tests. RCFE is a core cross-cutting capability; it must not be deferred to the Memory milestone.
