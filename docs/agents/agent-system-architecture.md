@@ -114,3 +114,7 @@ Router 記錄 provider、model ID、版本、量化、sampling 參數與 endpoin
 - OpenAI orchestration：https://developers.openai.com/api/docs/guides/agents/orchestration
 - LangGraph overview：https://docs.langchain.com/oss/python/langgraph/overview
 - MCP specification：https://modelcontextprotocol.io/specification/2025-11-25
+
+## 10. 架構圖
+
+完整 Mermaid 圖表（系統總覽、MVP Runtime 部署、任務狀態機、候選概念資料血緣）見 [architecture-diagrams.md](architecture-diagrams.md)。
