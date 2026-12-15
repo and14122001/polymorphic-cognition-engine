@@ -34,3 +34,16 @@ RCFE 是橫跨 M1–M7 的控制與學習層。**唯一權威狀態機**位於 [
 RCFE 的 L1 狀態更新、L2 模型結構修正與 L3 架構遞迴是不同更新範圍。預測不可覆寫、觀察必須獨立、修正必須版本化、模型升級必須獨立驗收，失敗可 Rollback。
 
 本目錄是設計規格，不代表功能已實作或通過測試。
+
+
+## L4：跨世代遞迴進化
+
+L4 是跨多次任務與多個系統世代的 campaign-level evolution，不是單次任務的另一個狀態，也不等同 L3 架構候選比較。由獨立 Evolution Controller 管理族群、譜系、品質多樣性、世代驗收、晉升與回復。
+
+- [L4 架構定義與演化規則](../architecture/overview.md#610-l4--multi-generation-evolutionary-recursion)
+- [Evolution Campaign 狀態機](orchestration-and-state-machine.md#11-l4-evolution-campaign-state-machine)
+- [Evolution Controller 角色契約](agent-specifications.md#10-a-10-evolution-controller)
+- [L4 實作階段](implementation-plan.md#phase-h--l4-multi-generation-evolution)
+- [L4 驗收規格](testing-and-acceptance.md#87-l4-multi-generation-evolution-acceptance)
+
+L4 未通過多代、跨任務、獨立測試前，不得宣稱系統已具備持續自我進化能力。
