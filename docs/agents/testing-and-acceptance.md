@@ -82,3 +82,39 @@ Release Candidate 必須包含：
 ## 7. 負結果
 
 保留失敗實驗、prompt versions、model IDs、預算、seed 與失敗分類。不得從研究紀錄刪除負結果。
+## 8. RCFE recursive-update acceptance
+
+### 8.1 Required test groups
+
+| Test | Acceptance condition |
+|---|---|
+| Immutable prediction | Original prediction payload/hash remains unchanged after observation and correction. |
+| Independent observation | Generated prediction text cannot satisfy the observation contract; source type/provenance is mandatory. |
+| Epistemic separation | Measured, sourced, simulated and generated data remain distinguishable end-to-end. |
+| Attribution | Correctly identifies seeded error classes; supports multiple causes and UNKNOWN. |
+| State/model boundary | L1 state update cannot mutate shared schema/operator/model version. |
+| Model revision | Revision is a staged diff with parent version, rationale and test report. |
+| Independent evaluation | Promotion uses held-out and adversarial cases not used to propose the revision. |
+| Regression control | Existing accepted cases do not exceed predeclared regression tolerances. |
+| Rollback | Failed revision restores the exact prior known-good version and provenance remains intact. |
+| Recursion bounds | Cycle, candidate, time, token and tool limits stop runaway loops deterministically. |
+| Replay | Same manifest, versioned inputs and seed reproduce deterministic stages. |
+| Counterexample retention | Failed hypotheses and disconfirming evidence remain queryable. |
+
+### 8.2 Three-level recursion evaluation
+
+- **L1 Candidate Recursion:** measure whether scoped corrections improve the current task without damaging unrelated candidates.
+- **L2 Model Recursion:** measure cross-task generalization on held-out tasks after operator/schema/search/validator changes.
+- **L3 Architecture Recursion:** compare alternative representations against the incumbent with matched budgets and independent reviewers.
+
+### 8.3 Promotion rule
+
+A model revision is not accepted merely because the triggering example now passes. Require pre-registered primary metrics, held-out generalization, no critical safety regression, acceptable uncertainty/calibration, and a complete provenance trail. If evidence is insufficient, retain the incumbent and mark the revision UNKNOWN / NOT_PROMOTED.
+
+### 8.4 Anti-gaming checks
+
+- Prevent leakage between revision-development and held-out evaluation sets.
+- Detect repeated use of the same source as supposedly independent evidence.
+- Include randomly sampled and adversarial cases outside the current search policy's preferred region.
+- Report candidate count and compute budget so diversity gains cannot be obtained by unbounded sampling.
+- Report negative results and all rollback events.
