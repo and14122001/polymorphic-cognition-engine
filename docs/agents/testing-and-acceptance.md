@@ -1,0 +1,84 @@
+# Agent Testing and Acceptance
+
+## 1. 測試金字塔
+
+### Unit
+- schema validation 與版本遷移；
+- operator 前置條件／不變量；
+- candidate lineage 與 provenance；
+- scoring、stop conditions、budget enforcement；
+- 固定 seed 的 deterministic replay。
+
+### Integration
+- Orchestrator state transitions；
+- Agent structured-output parsing；
+- model timeout 與 fallback；
+- MCP schema 與權限；
+- persistence checkpoint/resume；
+- parallel branch merge/deduplication。
+
+### Security
+- 檢索文件中的 Prompt Injection；
+- 惡意 tool descriptions 與 malformed outputs；
+- path traversal、workspace escape；
+- 日誌／trace secrets leakage；
+- 未授權寫入；
+- resource exhaustion 與無限 Agent loop。
+
+### Evaluation
+- alternative uses 與 affordance tasks；
+- part-level mechanism selection；
+- design analogy 與 concept boundary shift；
+- physical constraint mutation；
+- adversarial counterexamples。
+
+## 2. Baselines
+
+至少比較：
+1. 單次 LLM 回答；
+2. 等預算 multi-sample LLM；
+3. LLM + retrieval；
+4. 不含 LLM 的確定性 transformation operators；
+5. Single-agent PCE；
+6. Multi-agent PCE。
+
+盡可能固定模型、prompt budget、工具、候選上限、運算預算與停止規則。
+
+## 3. 指標
+
+分別回報 novelty、relevance、affordance correctness、feasibility、constraint coverage、mechanism diversity、evidence precision/coverage、provenance completeness、calibration、safety violations、latency、model calls、tokens、memory 與 cost。
+
+盲測人工評分優先。LLM-as-judge 只能作為輔助，不能成為唯一驗收證據。
+
+## 4. Agent 品質閘門
+
+| 角色 | 驗收條件 |
+|---|---|
+| Orchestrator | 不發生非法狀態轉移；預算始終有效 |
+| Analyst | 事實／推論／未知分離；schema 正確 |
+| Explorer | 產生機制差異，不是大量同義改寫 |
+| Synthesizer | 每個繼承特徵可追溯；衝突明確 |
+| Validator | UNKNOWN 不可自動轉為 PASS；反例可見 |
+| Memory | 可重現檢索與完整 provenance |
+
+## 5. Multi-Agent 價值測試
+
+只有在預先登記的主要指標優於最佳 single-agent baseline，或帶來可量測的隔離、成本、失敗控制優勢且沒有不可接受退化時，才接受 multi-agent 架構。
+
+如果專業 Agent 只是互相重複，應合併角色。
+
+## 6. Release Gate
+
+Release Candidate 必須包含：
+- 鎖定依賴版本與支援 Python 版本；
+- schema/prompt version manifest；
+- 可重現 benchmark command；
+- security test report；
+- 已知限制與失敗案例；
+- model/data/license 揭露；
+- repository 不含 secrets；
+- 所有 critical tests 通過。
+
+## 7. 負結果
+
+保留失敗實驗、prompt versions、model IDs、預算、seed 與失敗分類。不得從研究紀錄刪除負結果。
