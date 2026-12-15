@@ -130,3 +130,23 @@ Release Candidate 必須包含：
 - Report candidate count, compute budget, model calls and stop reason.
 - Cycle, candidate, time, token and tool limits stop runaway loops deterministically.
 - Report negative results and all rollback events.
+
+
+### 8.7 L4 multi-generation evolution acceptance
+
+| Test | Acceptance condition |
+|---|---|
+| Campaign/task isolation | L4 campaign state cannot skip or mutate the canonical per-task lifecycle. |
+| Genome immutability | Every child has immutable parent genome IDs, typed diff, hash, operator version and seed. |
+| Mutation/recombination safety | Invalid schemas, incompatible interfaces, permission expansion and unsafe changes are rejected before evaluation. |
+| Evaluator isolation | Candidate cannot read/modify hidden tests, evaluator internals or promotion policy. |
+| Multi-objective selection | Full fitness vector and hard safety floors are applied; no single novelty score can override correctness or safety. |
+| Diversity preservation | Pareto candidates and distinct capability niches remain queryable; detect premature convergence and diversity collapse. |
+| Three-generation run | At least three consecutive committed generations replay from immutable manifests. |
+| Held-out generalization | Gains persist on frozen held-out, adversarial and OOD tasks never used in mutation/selection. |
+| Compute-matched control | Compare against fixed parent system under equal model, token, tool, candidate and compute budgets. |
+| Capability retention | Existing accepted tasks remain within predeclared regression tolerances; quantify catastrophic forgetting. |
+| Rollback | Failed generation restores exact last accepted genome and parent lineage. |
+| Honest claim | If gates fail or evidence is insufficient, report NO_DEMONSTRATED_EVOLUTION, not self-improvement. |
+
+L4 must report per-generation task quality, novelty, relevance, feasibility, safety, diversity, generalization, retention, latency, memory and cost. Report the full trajectory, rejected variants, rollback events and diminishing returns; do not report only the best generation.
