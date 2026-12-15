@@ -99,70 +99,104 @@ Every candidate should include:
 - `rejection_reasons`
 
 The engine must support abstention when evidence is insufficient.
-## 6. Recursive Cognitive Feedback Engine (RCFE)
+## 6. Recursive Cognitive Feedback Engine (RCFE): cross-cutting control plane
 
-**RCFE is a cross-cutting control and learning mechanism of PCE, not a post-processing memory feature.** It closes the loop between concept generation, prediction, independent observation, validation, error attribution, correction, and renewed exploration.
+RCFE is a cross-cutting control and learning mechanism spanning **M1–M7**. It is not a post-processing memory feature and not a separate autonomous Agent. The Orchestrator controls the lifecycle; deterministic services enforce record integrity, update scope, version transitions, evaluation gates and rollback.
 
-### 6.1 Bidirectional cognitive loop
+### 6.1 Integrated forward and backward paths
 
-- **Forward path:** Concept Representation → Polymorphic Exploration → Transformation → Synthesis → Prediction.
-- **Backward path:** Independent Observation → Validation → Error Attribution → State / Model / Goal Correction → Re-exploration.
+**Forward cognition** builds a representation, explores alternatives, transforms and blends concepts, then makes a prediction.
 
-Canonical cycle:
-
-~~~text
-OBSERVE → EXPLORE → TRANSFORM → PREDICT → VALIDATE
-        → ATTRIBUTE → CORRECT → RE-EXPLORE → RE-EVALUATE
-~~~
-
-A prediction is a versioned, immutable claim about an expected outcome. Validation must use observations, evidence, or experiments independent of the prediction-generating model. A model-generated statement cannot be recycled as an observation.
-
-### 6.2 Three distinct update targets
-
-1. **State Update (L1):** revise the current concept instance: attributes, relations, confidence, candidate feasibility, or context-specific affordances.
-2. **Model Revision (L2):** revise the reusable cognitive model: concept types, relation schema, transformation operators and preconditions, invariants, search policy, synthesis rules, or validation rules.
-3. **Architecture Revision (L3):** compare alternative representational or reasoning architectures when the current representation cannot adequately express the problem. Promote, retain, or roll back only after independent evaluation.
-
-A single failed candidate normally triggers diagnosis and possibly a state update; it does not automatically justify changing a reusable operator or the architecture. Repeated, attributable failure patterns may justify a model revision.
-
-### 6.3 Error attribution
-
-Initial categories: observation/evidence quality or distribution shift; concept decomposition or missing feature; representation/schema insufficiency; transformation operator precondition or invariant violation; exploration/search coverage; synthesis/blending conflict; prediction model or calibration; validator/simulator assumptions; goal/context/constraint ambiguity; execution/tool/runtime failure.
-
-An error may have multiple causes or remain unattributed. Preserve UNKNOWN rather than forcing a diagnosis.
-
-### 6.4 Abstract update model
-
-For prediction model f, concept state S, model parameters θ, and independently observed outcome y:
+**Backward cognition** compares the immutable prediction with independent observations, validates the result, attributes error, selects a scoped correction, and re-enters exploration.
 
 ~~~text
-ŷ_t = f(S_t, θ_t, M_t)
-e_t = y_t - ŷ_t
-S_(t+1) = U_state(S_t, e_t, evidence_t)
-θ_(t+1) = U_parameter(θ_t, e_t, evidence_t)
-M_(t+1) = U_model(M_t, attribution_t, evidence_t)
+RECEIVED → DECOMPOSED → EXPLORED → TRANSFORMED → SYNTHESIZED
+                                                   |
+                                                   v
+PREDICTED → GROUNDED → OBSERVED → VALIDATED → ATTRIBUTED
+                                                |
+                   +----------------------------+----------------------+
+                   |                            |                      |
+              L1 STATE UPDATE             L2 MODEL REVISION      L3 ARCHITECTURE REVIEW
+                   |                            |                      |
+                   +----------------------------+----------------------+
+                                                |
+                                          RE-EXPLORED
+                                                |
+                                          RE-EVALUATED
+                                                |
+                                     CRITIQUED → EVALUATED
+                                                |
+                                            COMPLETED
 ~~~
 
-These are typed update functions, not a claim that symbolic concept structures can be safely updated by vector addition or gradient descent. Structural revisions require explicit diffs, rationale, versioning, and tests.
+A successful validation may proceed directly to critique and evaluation. A failed validation must be attributed before correction. UNKNOWN is not PASS: it may produce PARTIAL, NEEDS_INPUT or a bounded retry, depending on the missing evidence.
 
-### 6.5 Anti-self-confirmation invariants
+### 6.2 Update scopes — never conflate them
 
-- Immutable prediction records: never overwrite the original prediction after observing the outcome.
-- Independent observations: distinguish observed data from generated hypotheses and simulated outcomes.
-- Provenance: retain evidence references, timestamps, source quality, and transformation lineage.
-- Versioned model: every promoted revision receives a new model/version identifier.
-- Independent evaluation: do not validate a revision only on the examples that motivated it.
-- Rollback: preserve the prior known-good model and a reversible promotion record.
-- Counterexamples and exploration diversity: retain disconfirming evidence and reserve exploration budget for alternatives not selected by the current model.
-- Bounded recursion: enforce iteration, time, tool, and compute budgets; stop on non-improvement or unresolved uncertainty.
+| Scope | What changes | Typical trigger | Promotion rule |
+|---|---|---|---|
+| L1 STATE | Current ConceptState / Candidate instance, local attributes, relations, confidence or feasibility | Task-specific mismatch or new evidence | Validate updated candidate; do not mutate shared rules |
+| PARAMETER | Numeric parameters or calibrated weights within an existing model | Measured parameter/calibration error | Version parameters and test on held-out data |
+| L2 MODEL_STRUCTURE | Reusable concept schema, relation types, operator preconditions/invariants, search, synthesis or validator rules | Repeated, attributable failure pattern or strong independent evidence | Stage a model diff; run regression, adversarial and held-out tests; promote or rollback |
+| L3 ARCHITECTURE | Fundamental concept representation or reasoning architecture | Current representational space cannot express a problem class | Offline competing architecture experiment; independent evaluation and explicit approval |
 
-### 6.6 Research status
+One failed candidate is not sufficient evidence to rewrite a reusable operator. A correction must declare exactly one primary update scope; coupled changes must be separately versioned and attributable.
 
-RCFE as a PCE-wide integration is an **INTEGRATION_HYPOTHESIS**. Recursive estimation, prediction-error learning, and model-structure selection are established research areas; their combination into a polymorphic concept engine and its claimed benefits remain to be tested. No claim of autonomous self-improvement is made until controlled, held-out experiments demonstrate it.
+### 6.3 Canonical RCFE services
 
-### 6.7 Research references
+- **Prediction Manager:** immutable prediction ID, input snapshot, expected outcome, uncertainty, model/version and predeclared criteria.
+- **Observation Manager:** append-only independent observations with source type, collection time, provenance and quality.
+- **Validation Engine:** deterministic or evidence-backed comparison returning PASS / FAIL / UNKNOWN.
+- **Error Attribution Engine:** multi-cause taxonomy, confidence, evidence and unresolved alternatives.
+- **Recursive State Updater:** scoped L1 updates with explicit state diffs.
+- **Model Revision Engine:** staged L2 patches; never silently changes active rules.
+- **Meta-Learning Controller:** proposes cross-task changes from validated evidence; does not self-authorize promotion.
+- **Version & Rollback Manager:** preserves known-good versions and reversible promotion history.
+- **Re-evaluation Engine:** held-out, regression, adversarial and counterexample evaluation.
 
-- Pillonetto, Chen & Ljung (2026), *A unified view of system identification in the learning era*, Nature Reviews Electrical Engineering: https://www.nature.com/articles/s44287-026-00345-z
-- Neacsu et al. (2026), *Reviewing Structure Learning in and Out of the Active Inference Framework*, Minds and Machines: https://link.springer.com/article/10.1007/s11023-026-09787-8
-- Friston et al. (2026), *Active inference and artificial reasoning*, Nature Communications: https://doi.org/10.1038/s41467-026-77209-5
-- Lotfi et al. (2026), *A two-stage learning framework for piecewise affine system identification*, ISA Transactions: https://doi.org/10.1016/j.isatra.2026.09.038
+### 6.4 Canonical task lifecycle
+
+The detailed state machine is defined in docs/agents/orchestration-and-state-machine.md. The canonical order is:
+
+SYNTHESIZED → PREDICTED → GROUNDED → OBSERVED → VALIDATED → ATTRIBUTED
+
+Then either:
+- PASS → CRITIQUED → EVALUATED → COMPLETED;
+- FAIL → scoped STATE_UPDATED, MODEL_REVISION_PROPOSED or offline ARCHITECTURE_REVIEW;
+- correction → RE-EXPLORED → EXPLORED (new iteration) → PREDICTED ... → RE-EVALUATED;
+- UNKNOWN → PARTIAL / NEEDS_INPUT / bounded retry, never silently PASS.
+
+### 6.5 Immutable records and epistemic separation
+
+Prediction, observation, validation and attribution records are append-only. A correction creates a new record/version linked to its parent; it never overwrites the original prediction or observation.
+
+Observation records must identify whether evidence is measured, externally sourced, simulated or model-generated. Only evidence meeting the predeclared independence policy may validate the prediction. A model's own generated text cannot be recycled as an independent observation. Simulations are useful but remain simulation outputs, not physical measurements.
+
+Minimum lineage: run_id, candidate_id, prediction_id, observation_id, validation_id, attribution_id, concept_state_version, model_id, model_version, parent_model_version, timestamps, criteria version, evidence references, input snapshot hash and decision rationale.
+
+### 6.6 Error attribution taxonomy
+
+Attribution must consider evidence quality/distribution shift; decomposition/missing feature; representation/schema insufficiency; operator precondition/invariant; exploration coverage; synthesis conflict; prediction/calibration; validator/simulator assumptions; goal/context/constraint ambiguity; and execution/runtime failure. Multiple causes and UNKNOWN are valid outcomes.
+
+### 6.7 Bounded recursion and anti-self-confirmation
+
+- Predictions are immutable; observations are independently sourced.
+- State, parameter, model-structure and architecture changes are separately versioned.
+- Model promotion requires predeclared thresholds and independent held-out evaluation.
+- Preserve counterexamples, rejected hypotheses and negative results.
+- Reserve exploration budget for alternatives outside the current model's preferred region.
+- Bound cycles, revisions, candidates, wall time, tokens, tools and cost.
+- Stop on no improvement, insufficient evidence, safety failure or budget exhaustion.
+- Keep the prior known-good model active until promotion passes; failed revisions rollback exactly.
+
+### 6.8 Research status
+
+RCFE as a PCE-wide integration is an **INTEGRATION_HYPOTHESIS**. Recursive estimation, prediction-error learning and model-structure selection are established research areas; the combined architecture and its claimed benefits remain unvalidated. Do not claim autonomous self-improvement until controlled, held-out experiments demonstrate it.
+
+### 6.9 Research references
+
+- Pillonetto, Chen & Ljung (2026), *A unified view of system identification in the learning era*: https://www.nature.com/articles/s44287-026-00345-z
+- Neacsu et al. (2026), *Reviewing Structure Learning in and Out of the Active Inference Framework*: https://link.springer.com/article/10.1007/s11023-026-09787-8
+- Friston et al. (2026), *Active inference and artificial reasoning*: https://doi.org/10.1038/s41467-026-77209-5
+- Lotfi et al. (2026), *A two-stage learning framework for piecewise affine system identification*: https://doi.org/10.1016/j.isatra.2026.09.038
