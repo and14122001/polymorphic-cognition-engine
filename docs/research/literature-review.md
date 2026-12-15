@@ -83,3 +83,28 @@ For every future source, record:
 - claims directly supported versus our interpretation.
 
 Do not cite project marketing pages as peer-reviewed evidence. Do not infer a paper's results from its abstract alone when detailed claims are important.
+
+
+## G. AI-assisted theory discovery and formal verification
+
+### OpenAI Math research repository (primary-source research artifacts)
+
+- Repository: https://github.com/openai/math
+- Research history: https://github.com/openai/math/blob/main/history.md
+- Lean formalization index: https://github.com/openai/math/blob/main/lean/formalization.yaml
+- Example family: Arithmetic Tensor Geometry (December 2026): https://github.com/openai/math/tree/main/preprints/Arithmetic-tensor-geometry-December-11-2026
+- Relevance: illustrates a workflow in which a mathematical framework is developed, applied across problem families, and accompanied by selected formal proof artifacts.
+- Evidence type: primary research repository and preprints; each manuscript and formalization requires individual scope review and independent mathematical scrutiny.
+- PCE implication: represent definitions, assumptions, derivations, formal statements, counterexamples and theorem lineage as inspectable data. Separate kernel acceptance from whether the formal statement faithfully represents the informal claim.
+- Boundary: the existence of a public manuscript or Lean artifact is not, by itself, proof of novelty, correctness of every informal claim, or independent community acceptance.
+
+### Lean 4
+
+- Documentation: https://lean-lang.org/documentation/
+- Community libraries and resources: https://leanprover-community.github.io/
+- Relevance: a candidate backend for machine-checkable formal statements and proofs in M6.
+- Evidence type: language, theorem-proving environment and library ecosystem.
+- PCE implication: keep formal verification behind a replaceable adapter; record toolchain, imports, axioms, exact statement, source hash and build result.
+- Boundary: a kernel-accepted proof validates the formalized proposition under its dependencies; statement fidelity and mathematical relevance require separate review.
+
+This section is a prior-art entry point, not a claim that PCE's proposed Theory Discovery integration is established. See [Theory Discovery Extension](theory-discovery-extension.md) for the proposed contracts and benchmark.
