@@ -118,3 +118,45 @@ Router 記錄 provider、model ID、版本、量化、sampling 參數與 endpoin
 ## 10. 架構圖
 
 完整 Mermaid 圖表（系統總覽、MVP Runtime 部署、任務狀態機、候選概念資料血緣）見 [architecture-diagrams.md](architecture-diagrams.md)。
+## 11. Recursive Cognitive Feedback Engine (RCFE)
+
+RCFE is a cross-cutting control plane for the entire PCE pipeline. It is not an additional autonomous Agent and not merely a Memory feature. The Orchestrator owns the loop; deterministic services own record integrity, version transitions, evaluation gates, and rollback.
+
+### 11.1 Closed-loop responsibility
+
+~~~text
+OBSERVE → EXPLORE → TRANSFORM → PREDICT → VALIDATE
+        → ATTRIBUTE → CORRECT → RE-EXPLORE → RE-EVALUATE
+~~~
+
+Forward cognition generates a candidate and immutable prediction. Backward cognition compares that prediction with independently obtained evidence, attributes the error, selects the correct update target, and restarts exploration when required.
+
+### 11.2 RCFE services
+
+| Service | Responsibility |
+|---|---|
+| Prediction Manager | Create immutable prediction IDs, timestamps, model/version references, expected outcomes, uncertainty and evaluation criteria. |
+| Observation Manager | Store independent observations and evidence provenance; distinguish measured, sourced, simulated and generated data. |
+| Validation Engine | Compare predictions with observations using predeclared criteria; return PASS / FAIL / UNKNOWN. |
+| Error Attribution Engine | Identify likely error source(s), confidence, supporting evidence and unresolved alternatives. |
+| Recursive State Updater | Apply scoped updates to the current concept/candidate state. |
+| Model Revision Engine | Propose explicit schema/operator/search/validator revisions; never silently mutate production rules. |
+| Meta-Learning Controller | Aggregate validated outcomes across runs and propose cross-task policy changes. |
+| Version & Rollback Manager | Version candidate models, preserve known-good versions, promote or roll back. |
+| Re-evaluation Engine | Run held-out, regression, adversarial and counterexample suites before promotion. |
+
+### 11.3 Update levels
+
+- **L1 Candidate Recursion:** update one task's concept states, candidate attributes, confidence, or local hypotheses.
+- **L2 Model Recursion:** update reusable concept schema, operator rules, invariants, search strategy, synthesis or validation logic based on repeated evidence.
+- **L3 Architecture Recursion:** compare competing representational architectures when the current state space cannot express a problem. Architecture changes require explicit experiments and independent acceptance.
+
+### 11.4 Agent and service boundaries
+
+The MVP does not require more LLM Agents. The Orchestrator coordinates RCFE; Analyst supplies decomposition hypotheses; Explorer proposes alternate states; Validator supplies independent checks; deterministic services manage predictions, observations, attribution records, state diffs, versioning, and rollback. Model-generated judgments alone cannot authorize a model promotion.
+
+### 11.5 Required record identifiers
+
+At minimum: prediction_id, observation_id, validation_id, attribution_id, run_id, candidate_id, concept_state_version, model_id, model_version, parent_model_version, timestamps, evidence references, input/output hashes, criteria version, and decision rationale.
+
+Every correction must declare its target as STATE, PARAMETER, MODEL_STRUCTURE, or ARCHITECTURE. A correction must never silently cross these scopes.
