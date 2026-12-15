@@ -23,4 +23,14 @@
 本目錄是設計規格，不代表 Agent 已經實作或部署。
 ## RCFE（核心遞迴回饋）
 
-RCFE 是跨越整個 PCE 的控制與學習閉環，不是 Memory 附加功能。它管理不可變預測、獨立觀察、驗證、誤差歸因、L1 狀態更新、L2 模型修正、L3 架構比較、重新探索、獨立驗收與 Rollback。完整規格見 [系統架構](agent-system-architecture.md#11-recursive-cognitive-feedback-engine-rcfe)、[狀態機](orchestration-and-state-machine.md#10-recursive-cognitive-feedback-engine-rcfe-state-machine) 與 [測試驗收](testing-and-acceptance.md#8-rcfe-recursive-update-acceptance)。
+RCFE 是橫跨 M1–M7 的控制與學習層。**唯一權威狀態機**位於 [orchestration-and-state-machine.md](orchestration-and-state-machine.md#2-canonical-integrated-state-lifecycle)；其他文件與圖表必須與其一致。
+
+- [整體架構與 RCFE 控制層](agent-system-architecture.md#11-recursive-cognitive-feedback-engine-rcfe--cross-cutting-control-plane)
+- [正向／反向整合架構圖](architecture-diagrams.md#1-系統總覽pce-正向認知與-rcfe-反向更新)
+- [唯一權威狀態機](orchestration-and-state-machine.md#2-canonical-integrated-state-lifecycle)
+- [交錯實作計畫](implementation-plan.md#4-開發階段與-rcfe-交錯實作順序)
+- [RCFE 驗收規格](testing-and-acceptance.md#8-rcfe-recursive-update-acceptance)
+
+RCFE 的 L1 狀態更新、L2 模型結構修正與 L3 架構遞迴是不同更新範圍。預測不可覆寫、觀察必須獨立、修正必須版本化、模型升級必須獨立驗收，失敗可 Rollback。
+
+本目錄是設計規格，不代表功能已實作或通過測試。
