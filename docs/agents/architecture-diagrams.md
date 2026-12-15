@@ -16,8 +16,8 @@ flowchart TB
 
     subgraph FWD["Forward cognition: M1-M5"]
       A["M1 Concept decomposition"] --> B["M2 Polymorphic state space"]
-      B --> C["M4 Exploration and path interaction"]
-      C --> D["M3 Transformation operators"]
+      B --> D["M3 Transformation operators"]
+      D --> C["M4 Exploration and path interaction"]
       D --> E["M5 Goal-conditioned synthesis"]
       E --> P["Prediction Manager / immutable prediction"]
     end
