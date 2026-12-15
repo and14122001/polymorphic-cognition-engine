@@ -1,0 +1,25 @@
+name: Research or feature proposal
+description: Propose a testable capability or research direction
+title: "[RESEARCH] "
+labels: ["research"]
+body:
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: Hypothesis
+      description: State a falsifiable claim.
+    validations:
+      required: true
+  - type: textarea
+    id: baseline
+    attributes:
+      label: Baseline and comparison
+      description: What existing method will this be compared against?
+    validations:
+      required: true
+  - type: textarea
+    id: metrics
+    attributes:
+      label: Metrics and failure conditions
+    validations:
+      required: true
