@@ -120,7 +120,7 @@ flowchart TD
   P --> V["RE-EXPLORED"]
   S --> V
   T --> V
-  U --> V
+  U -.-> U2["Offline architecture experiment; separate approval"]
   V --> E
   K -->|UNKNOWN| W["PARTIAL / NEEDS_INPUT / bounded retry"]
 ~~~
