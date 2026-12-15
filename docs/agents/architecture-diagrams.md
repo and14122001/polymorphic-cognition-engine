@@ -6,64 +6,70 @@
 
 > 本文件描述目標架構與 MVP 部署切片，不代表 Agent Runtime 已完成實作或部署。
 
-## 1. 系統總覽：分層架構與資料流
+## 1. 系統總覽：PCE 正向認知與 RCFE 反向更新
 
-```mermaid
+~~~mermaid
 flowchart TB
-    U["使用者輸入<br/>概念・目標・情境・限制"]
-    I["L0 Interface<br/>Intake / Normalizer"]
-    O["L1 Orchestration<br/>中央 Orchestrator"]
-    S[("Run State<br/>Budget・Checkpoint・Stop Rules")]
+    U["User input / Goal / Context / Constraints"] --> I["Intake and normalization"]
+    I --> O["Orchestrator / canonical state machine"]
+    O <--> S[("Run state / budgets / checkpoints / versions")]
 
-    subgraph C["L2 認知 Agent 層"]
-        A["A-01 Concept Analyst<br/>概念結構化"]
-        B["A-02 Polymorphic Explorer<br/>多態探索"]
-        D["A-04 Concept Synthesizer<br/>概念合成"]
-        X["A-07 Adversarial Critic<br/>反方挑戰"]
+    subgraph FWD["Forward cognition: M1-M5"]
+      A["M1 Concept decomposition"] --> B["M2 Polymorphic state space"]
+      B --> C["M4 Exploration and path interaction"]
+      C --> D["M3 Transformation operators"]
+      D --> E["M5 Goal-conditioned synthesis"]
+      E --> P["Prediction Manager / immutable prediction"]
     end
+    O --> A
+    P --> G["M6 Grounding and evidence checks"]
+    G --> OBS["Independent Observation Manager"]
+    OBS --> V["Validation Engine / PASS · FAIL · UNKNOWN"]
+    V --> CR["Critique and Evaluation"]
+    CR --> OUT["Final report / candidates / evidence / limits"]
 
-    subgraph T["L3 確定性認知運算層"]
-        T1["DECOMPOSE"]
-        T2["INVERT / SCALE"]
-        T3["SUBSTITUTE / TRANSFER"]
-        T4["RECOMBINE / BOUNDARY_SHIFT"]
+    subgraph RCFE["RCFE cross-cutting recursive feedback control plane"]
+      AT["Error Attribution"]
+      SU["L1 State Updater"]
+      MR["L2 Staged Model Revision"]
+      AR["L3 Offline Architecture Review"]
+      EV["Held-out / regression / adversarial re-evaluation"]
+      RB["Promotion or exact rollback"]
+      AT --> SU
+      AT --> MR
+      AT --> AR
+      MR --> EV --> RB
+      AR --> EV
     end
+    V -->|FAIL| AT
+    SU -->|new iteration| O
+    RB -->|approved model version| O
+    V -->|PASS| CR
+    V -->|UNKNOWN| STOP["PARTIAL / NEEDS_INPUT / bounded retry"]
 
-    subgraph V["L4 Grounding / Validation"]
-        E["A-05 Evidence Researcher<br/>外部證據"]
-        G["A-06 Grounding Validator<br/>物理・因果・邏輯"]
-        R["A-08 Evaluator / Ranker<br/>多維評估・Pareto"]
+    subgraph MEM["Append-only memory and observability"]
+      M[("Predictions / observations / attribution / provenance")]
+      L[("Run logs / traces / metrics")]
     end
-
-    subgraph F["L5 記憶與可觀測性"]
-        M[("A-09 Memory / Provenance")]
-        L[("Run Logs / Traces / Metrics")]
-    end
-
-    subgraph AD["L6 可替換 Adapter"]
-        MODEL["LLM Providers<br/>Local / Cloud"]
-        MCP["MCP / Search / Tools"]
-        SIM["Simulator / Vector Store"]
-    end
-
-    U --> I --> O
-    O <--> S
-    O --> A --> B
-    B --> T1 --> T2 --> T3 --> T4
-    T4 --> D
-    D --> E --> G --> X --> R
-    R -->|需要修正| O
-    R -->|通過| O
-    O --> M
+    P --> M
+    OBS --> M
+    V --> M
+    AT --> M
     O --> L
-    A -.模型呼叫.-> MODEL
-    B -.模型呼叫.-> MODEL
-    D -.模型呼叫.-> MODEL
-    E -.查證.-> MCP
-    G -.模擬驗證.-> SIM
-    O --> OUT["Final Report<br/>候選・證據・限制・評估"]
-    R --> OUT
-```
+
+    subgraph AD["Replaceable adapters"]
+      MODEL["Local / cloud LLM"]
+      MCP["MCP / search / evidence tools"]
+      SIM["Simulator / deterministic validators"]
+    end
+    A -.-> MODEL
+    B -.-> MODEL
+    E -.-> MODEL
+    G -.-> MCP
+    G -.-> SIM
+~~~
+
+RCFE is a control plane over M1–M7, not a terminal box after Evaluation or a Memory submodule. The Orchestrator is the only lifecycle authority; deterministic services own record immutability, scoped updates, promotion and rollback.
 
 ## 2. MVP Runtime 部署圖
 
@@ -92,32 +98,29 @@ flowchart TB
 | Validator Pipeline | A-05～A-08 | 證據、規則、驗證及評估服務 |
 | Memory | A-09 | 儲存與 provenance 服務 |
 
-## 3. 任務狀態機
+## 3. 任務狀態機（唯一權威版本）
 
-```mermaid
+The canonical state lifecycle is maintained in [orchestration-and-state-machine.md](orchestration-and-state-machine.md#2-canonical-integrated-state-lifecycle). This diagram is a synchronized view, not an independent definition.
+
+~~~mermaid
 flowchart TD
-    A["RECEIVED"] --> B["NORMALIZED"]
-    B --> C["PLANNED"]
-    C --> D["DECOMPOSED"]
-    D --> E["EXPLORED"]
-    E --> F["TRANSFORMED"]
-    F --> G["SYNTHESIZED"]
-    G --> H["GROUNDED"]
-    H --> I["CRITIQUED"]
-    I --> J["EVALUATED"]
-    J --> K["COMPLETED"]
-
-    J -->|修正候選：有限次| F
-    C -->|缺少必要輸入| N["NEEDS_INPUT"]
-    C -->|等待人工核准| W["WAITING_APPROVAL"]
-    H -->|證據不足但已有部分結果| P["PARTIAL"]
-    D -.不可恢復錯誤.-> X["FAILED"]
-    E -.預算耗盡.-> P
-    I -.安全限制失敗.-> X
-    U["使用者取消"] --> Z["CANCELLED"]
-```
-
-每次轉移由 Runtime 檢查 schema、預算、前置條件與驗證結果；模型不能自行跳過狀態閘門。修正循環必須有限次，並記錄原因。
+  A["RECEIVED"] --> B["NORMALIZED"] --> C["PLANNED"] --> D["DECOMPOSED"]
+  D --> E["EXPLORED"] --> F["TRANSFORMED"] --> G["SYNTHESIZED"]
+  G --> H["PREDICTED"] --> I["GROUNDED"] --> J["OBSERVED"] --> K{"VALIDATED"}
+  K -->|PASS| L["CRITIQUED"] --> M["EVALUATED"] --> N["COMPLETED"]
+  K -->|FAIL| O["ATTRIBUTED"]
+  O --> P["STATE_UPDATED"]
+  O --> Q["MODEL_REVISION_PROPOSED"] --> R["MODEL_REVISION_TESTED"]
+  R -->|PASS| S["MODEL_PROMOTED"]
+  R -->|FAIL| T["ROLLBACK"]
+  O --> U["ARCHITECTURE_REVIEW / offline"]
+  P --> V["RE-EXPLORED"]
+  S --> V
+  T --> V
+  U --> V
+  V --> E
+  K -->|UNKNOWN| W["PARTIAL / NEEDS_INPUT / bounded retry"]
+~~~
 
 ## 4. 候選概念資料血緣
 
@@ -164,43 +167,14 @@ flowchart LR
 - [工具契約與安全](tool-contracts-and-security.md)
 - [實作計畫](implementation-plan.md)
 - [測試與驗收](testing-and-acceptance.md)
-## 7. RCFE：正向認知與反向遞迴更新
+## 7. RCFE 控制不變條件
 
-~~~mermaid
-flowchart TB
-    subgraph FWD["Forward cognition：產生與預測"]
-        C["Concept Representation"] --> X["Polymorphic Exploration"]
-        X --> T["Transformation Operators"]
-        T --> S["Synthesis"]
-        S --> P["Prediction Manager / immutable prediction_id"]
-    end
-    subgraph OBS["Independent evidence and validation"]
-        O["Observation Manager / independent observation_id"] --> V["Validation Engine / PASS · FAIL · UNKNOWN"]
-    end
-    P --> V
-    V --> A["Error Attribution Engine"]
-    A --> D{"Update target?"}
-    D -->|L1| SU["Recursive State Updater / Concept-Candidate state"]
-    D -->|L2| MR["Model Revision Engine / Schema-Operators-Search-Validator"]
-    D -->|L3| AR["Architecture Review / Alternative representation"]
-    SU --> R["Re-exploration"]
-    MR --> VM["Versioned candidate model / Regression + held-out tests"]
-    AR --> VM
-    VM --> G{"Independent acceptance?"}
-    G -->|PASS| PR["Promote new version"]
-    G -->|FAIL| RB["Rollback to known-good version"]
-    PR --> R
-    RB --> R
-    R --> X
-    A --> MEM[("Append-only provenance / error memory")]
-    V --> MEM
-~~~
-
-### RCFE control invariants
-
-1. Prediction records are immutable; corrections create new versions.
-2. Observations are independent of the model output being evaluated.
-3. State update, parameter update, model-structure revision and architecture revision are distinct scopes.
-4. Structural revisions require a staged version and independent acceptance.
-5. Failed revisions roll back; recursion is bounded and budgeted.
-6. Counterexamples, rejected hypotheses and unresolved errors remain in provenance.
+1. Prediction, Observation, ValidationResult and Attribution are append-only; never rewrite history.
+2. The Orchestrator is the only state-transition authority; the state machine in Section 3 is synchronized with the canonical specification.
+3. L1 state updates cannot mutate shared model structure.
+4. L2 model changes are staged, versioned and independently evaluated before promotion.
+5. L3 architecture changes remain isolated research branches until explicit approval.
+6. Observations must declare epistemic type and independence; generated predictions cannot validate themselves.
+7. Failed revisions restore the exact known-good version.
+8. All recursive loops have bounded cycle, candidate, time, token, tool and cost budgets.
+9. Counterexamples, rejected candidates, UNKNOWN outcomes and rollback events remain queryable.
