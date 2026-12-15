@@ -22,7 +22,9 @@ VALIDATED(FAIL) → ATTRIBUTED → one scoped correction path:
   ARCHITECTURE_REVIEW (offline research branch; explicit human approval; not an automatic task retry)
   STATE_UPDATED / MODEL_PROMOTED / ROLLBACK → RE-EXPLORED → EXPLORED (new iteration_id; preserve parent lineage)
 
-CRITIQUED(revision required) → ATTRIBUTED (same bounded correction protocol)\n\nVALIDATED(UNKNOWN) → PARTIAL | NEEDS_INPUT | bounded retry
+CRITIQUED(revision required) → ATTRIBUTED (same bounded correction protocol)
+
+VALIDATED(UNKNOWN) → PARTIAL | NEEDS_INPUT | bounded retry
 ~~~
 
 **State meanings and invariants**
