@@ -81,3 +81,60 @@ RECEIVED
 ## 9. 人工核准
 
 以下動作必須先取得明確核准：對外傳訊、發布或刪除內容、寫入使用者系統、花費金錢、建立付費資源、執行可接觸主機或網路的任意程式、存取未經同意的敏感資料。
+## 10. Recursive Cognitive Feedback Engine (RCFE) state machine
+
+RCFE extends the forward state machine; it does not bypass the existing gates.
+
+~~~text
+... → SYNTHESIZED → PREDICTED → OBSERVED → VALIDATED → ATTRIBUTED
+                                                     |
+                      +------------------------------+----------------+
+                      |                              |                |
+                   STATE UPDATE                 MODEL REVISION   ARCHITECTURE REVIEW
+                      |                              |                |
+                      +------------------------------+----------------+
+                                                     |
+                                                RE-EXPLORED
+                                                     |
+                                                RE-EVALUATED
+                                                  /       \
+                                              PROMOTE   ROLLBACK
+                                                  \       /
+                                                   COMPLETED
+~~~
+
+### 10.1 New states
+
+- PREDICTED: immutable prediction record persisted.
+- OBSERVED: independent observation or evidence record persisted.
+- VALIDATED: predeclared validation criteria evaluated as PASS / FAIL / UNKNOWN.
+- ATTRIBUTED: error source classification recorded; multiple causes and UNKNOWN allowed.
+- CORRECTED: scoped candidate/state update applied.
+- MODEL_REVISION_PROPOSED: a versioned structural change is staged, not yet promoted.
+- RE-EXPLORED: candidates regenerated under the corrected state/model.
+- RE-EVALUATED: independent regression/held-out evaluation completed.
+- ROLLBACK: staged revision rejected and prior known-good version restored.
+- STOPPED_NO_IMPROVEMENT: bounded recursion ended without sufficient measured improvement.
+
+### 10.2 Transition gates
+
+| Transition | Required gate |
+|---|---|
+| SYNTHESIZED → PREDICTED | Prediction schema valid; immutable ID; model and criteria versions recorded. |
+| PREDICTED → OBSERVED | Observation has independent provenance and timestamp; no generated prediction reused as evidence. |
+| OBSERVED → VALIDATED | Predeclared criteria; PASS / FAIL / UNKNOWN; uncertainty retained. |
+| VALIDATED → ATTRIBUTED | Error taxonomy applied; evidence and attribution confidence recorded. |
+| ATTRIBUTED → CORRECTED | Update target and scope explicitly selected; state updates cannot mutate shared model rules. |
+| ATTRIBUTED → MODEL_REVISION_PROPOSED | Evidence supports reusable failure pattern; explicit diff and rationale supplied. |
+| MODEL_REVISION_PROPOSED → RE-EXPLORED | Revision passes schema, unit, regression and safety prechecks in an isolated version. |
+| RE-EXPLORED → RE-EVALUATED | Same-budget comparison plus held-out and adversarial evaluation. |
+| RE-EVALUATED → PROMOTE | Pre-registered acceptance thresholds pass; no critical regression. |
+| RE-EVALUATED → ROLLBACK | Threshold fails, uncertainty is unacceptable, or safety/regression gate fails. |
+
+### 10.3 Immutable record contract
+
+Predictions and observations are append-only records. Corrections create new versions and link to prior records; they do not rewrite history. A prediction record includes expected outcome, uncertainty, model/version, input snapshot, timestamp and criteria. An observation record includes source type, source reference, collection time, measurement/evidence payload and quality metadata.
+
+### 10.4 Recursion limits and safety
+
+Set max_recursive_cycles, max_model_revisions_per_run, max_reexploration_candidates, time/token/tool budgets and minimum improvement thresholds. If evidence is insufficient, stop with UNKNOWN/PARTIAL rather than fabricate a correction. Keep the previous known-good model until independent acceptance passes. L3 architecture revision is an offline proposal/research branch by default, never an unreviewed live mutation.
