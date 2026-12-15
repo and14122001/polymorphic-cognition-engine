@@ -3,6 +3,7 @@
 本目錄定義 PCE Agent 系統的架構、角色契約、流程編排、工具安全、實作階段與驗收標準。
 
 ## 文件導覽
+0. [完整架構圖（系統總覽、MVP Runtime、狀態機、資料血緣）](architecture-diagrams.md)
 1. [系統架構](agent-system-architecture.md)
 2. [Agent 角色規格](agent-specifications.md)
 3. [流程編排與狀態機](orchestration-and-state-machine.md)
