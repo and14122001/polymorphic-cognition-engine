@@ -21,3 +21,6 @@
 - Agent runtime、模型供應商、MCP Client 與儲存層均可替換。
 
 本目錄是設計規格，不代表 Agent 已經實作或部署。
+## RCFE（核心遞迴回饋）
+
+RCFE 是跨越整個 PCE 的控制與學習閉環，不是 Memory 附加功能。它管理不可變預測、獨立觀察、驗證、誤差歸因、L1 狀態更新、L2 模型修正、L3 架構比較、重新探索、獨立驗收與 Rollback。完整規格見 [系統架構](agent-system-architecture.md#11-recursive-cognitive-feedback-engine-rcfe)、[狀態機](orchestration-and-state-machine.md#10-recursive-cognitive-feedback-engine-rcfe-state-machine) 與 [測試驗收](testing-and-acceptance.md#8-rcfe-recursive-update-acceptance)。
