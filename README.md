@@ -45,6 +45,9 @@ RCFE（Recursive Cognitive Feedback Engine）是橫跨 M1–M7 的控制與學�
 - **L1 Candidate Recursion：** 修正當前任務的概念狀態與候選，不改動共用模型。
 - **L2 Model Recursion：** 依據可重現的錯誤模式，提出 schema、算子、搜尋、融合或驗證規則修正；必須先隔離測試，再獨立驗收。
 - **L3 Architecture Recursion：** 當既有表示不足時，建立競爭性概念表示／推理架構，離線比較，不自動替換正式架構。
+- **L4 Evolutionary Recursion：** 跨多輪任務與多個系統世代，維護候選認知系統族群，執行受控變異、重組、品質多樣性選擇、淘汰與版本晉升，逐代改善整個 PCE。
+
+L4 使用獨立 Evolution Controller 管理 evolution campaign 與 generation lineage；不與單次任務 state machine 混用。每代保留 champion、Pareto candidates 與多樣性 archive；新版本必須通過凍結的外部驗收集、跨任務泛化、回歸與安全閘門，才可晉升。演化策略本身不得自行改寫評分器或驗收集。
 
 每次遞迴都必須保留不可變預測、獨立觀察、誤差歸因、版本差異、證據血緣與停止原因。模型不得把自己的預測當成觀察；失敗修正必須可 Rollback。
 
