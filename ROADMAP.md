@@ -116,3 +116,17 @@ L4 evolves complete PCE system versions across multiple generations. L3 proposes
 ## Agent development documentation
 
 See [docs/agents/README.md](docs/agents/README.md) for architecture, role contracts, orchestration state machine, tool security, implementation plan and acceptance tests.
+
+
+## Parallel Research Track — Theory Discovery (design only)
+
+This track extends research capability across M1–M7 and RCFE. It does not add M8, alter L1–L4, renumber Milestones 0–10, or block the core implementation roadmap. Full contracts and safeguards: [Theory Discovery Extension](docs/research/theory-discovery-extension.md).
+
+- [ ] **T0 — Data contracts:** Definition, Axiom, Assumption, Relation, Invariant, Conjecture, Derivation, Counterexample and TheoryGenome schemas; provenance and immutable lineage tests.
+- [ ] **T1 — Definition discovery:** typed REDEFINE, ABSTRACT, RELATION_DISCOVERY and INVARIANT_DISCOVERY operators; test structural alternatives rather than paraphrase volume.
+- [ ] **T2 — Theory construction:** assemble versioned candidate theories, dependency graphs, conjectures and derivation traces.
+- [ ] **T3 — Falsification and formalization:** counterexample search, consistency checks and optional Lean adapter; separate kernel acceptance from statement fidelity.
+- [ ] **T4 — Cross-domain transfer:** explicit mappings, preserved invariants, target-domain consequences and independent validation.
+- [ ] **T5 — Recursive theory evolution:** use existing RCFE lifecycle; later compare Theory Discovery system variants through L4 under frozen independent evaluation.
+
+**Entry point:** begin with T0 contracts. No autonomous theorem-generating Agent, automatic theory promotion or claim of demonstrated mathematical discovery is authorized by this design. Each stage requires its own benchmark and acceptance evidence.
