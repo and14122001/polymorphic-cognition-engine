@@ -49,13 +49,15 @@
 
 **Exit criteria:** novelty gains do not cause unacceptable feasibility or safety regressions.
 
-## Milestone 6 — LLM integration
+## Milestone 6 — LLM and Agent runtime integration
 - [ ] Define model-agnostic adapter.
-- [ ] Add OpenAI-compatible local endpoint adapter.
-- [ ] Add Qwen-family integration only after local endpoint contract is tested.
-- [ ] Evaluate model-only, model+PCE, and PCE-only variants.
+- [ ] Implement Orchestrator state machine, budgets and event log.
+- [ ] Implement four-role MVP: Orchestrator, Analyst, Explorer, Validator.
+- [ ] Add OpenAI-compatible local endpoint adapter after endpoint contract tests.
+- [ ] Add model/provider fallback with schema and quality gates.
+- [ ] Evaluate model-only, single-agent PCE and multi-agent PCE.
 
-**Exit criteria:** end-to-end reproducibility with model/version/config logged.
+**Exit criteria:** end-to-end run is reproducible from manifest; agent split demonstrates measurable value.
 
 ## Milestone 7 — Memory and compression research
 - [ ] Establish uncompressed memory baseline.
@@ -70,3 +72,7 @@
 - [ ] Reproduction scripts and environment lock.
 - [ ] Model/data cards and limitations.
 - [ ] Versioned technical report and release checklist.
+
+## Agent development documentation
+
+See [docs/agents/README.md](docs/agents/README.md) for architecture, role contracts, orchestration state machine, tool security, implementation plan and acceptance tests.
