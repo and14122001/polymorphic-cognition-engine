@@ -17,6 +17,7 @@ from enum import Enum
 from typing import Any
 
 from pce.core import ConceptState
+from pce.schemas.records import deep_freeze
 
 __all__ = [
     "ConceptNode",
@@ -50,10 +51,21 @@ _FEATURE_KIND_MAP: dict[str, NodeKind] = {
 
 @dataclass(frozen=True)
 class ConceptNode:
+    """Immutable graph node; ``attributes`` is a read-only mapping snapshot.
+
+    External code cannot mutate the stored attributes (``MappingProxyType``
+    rejects ``__setitem__``); callers must pass a fresh mapping to change
+    what a node carries.
+    """
+
     node_id: str
     label: str
     kind: NodeKind
-    attributes: dict[str, Any] = field(default_factory=dict)
+    attributes: Mapping[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        # deep-freeze so nested mutable values are tamper-proof at every level
+        object.__setattr__(self, "attributes", deep_freeze(self.attributes))
 
 
 @dataclass(frozen=True)
@@ -127,13 +139,14 @@ class TypedConceptGraph:
         return [node for node in self.nodes() if node.kind is kind]
 
     def to_dict(self) -> dict[str, Any]:
+        """Plain-dict snapshot for serialization; mutating it never affects the graph."""
         return {
             "nodes": [
                 {
                     "node_id": node.node_id,
                     "label": node.label,
                     "kind": node.kind.value,
-                    "attributes": node.attributes,
+                    "attributes": dict(node.attributes),
                 }
                 for node in self.nodes()
             ],

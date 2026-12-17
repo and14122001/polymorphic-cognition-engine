@@ -8,6 +8,9 @@ determinism (same input + same seed => same output).
 
 import dataclasses
 import hashlib
+from collections.abc import Mapping
+from types import MappingProxyType
+from typing import Any
 
 import pytest  # type: ignore[import-not-found]
 
@@ -41,6 +44,7 @@ from pce.schemas import (
     ValidationVerdict,
     aggregate_verdict,
     canonical_json,
+    deep_freeze,
     sha256_digest,
 )
 
@@ -401,3 +405,94 @@ def test_non_serializable_context_does_not_break_application():
     )
     assert outcome.accepted
     assert outcome.trace_entry["context_digest"] == ""
+
+
+# ------------------------------- deep immutability of records and digests
+
+
+def test_deep_freeze_converts_nested_mutable_containers():
+    source: dict[str, Any] = {"m": {"inner": [1, {"deep": {"s": {"a"}}}]}}
+    frozen = deep_freeze(source)
+    assert isinstance(frozen, Mapping)
+    inner: Any = frozen["m"]["inner"]
+    assert isinstance(inner, tuple)
+    deepest: Any = inner[1]["deep"]
+    assert isinstance(deepest, Mapping)
+    assert isinstance(deepest["s"], frozenset)
+    # the caller's structure stays separate and mutable
+    source["m"]["inner"].append(2)
+    assert len(inner) == 2
+
+
+def test_error_attribution_patch_is_deep_frozen_and_isolated():
+    caller_patch: dict[str, Any] = {
+        "action": "request_independent_evidence",
+        "nested": {"values": [1, 2]},
+    }
+    attribution = ErrorAttribution(
+        attribution_id="a1",
+        validation_id="v1",
+        categories=(ErrorCategory.EVIDENCE_QUALITY,),
+        suggested_state_patch=caller_patch,
+    )
+    patch: Any = attribution.suggested_state_patch
+    assert isinstance(patch, Mapping)
+    # mutating the caller's own dict afterwards cannot leak into the record
+    caller_patch["nested"]["values"].append(3)
+    values: Any = patch["nested"]["values"]
+    assert values == (1, 2)
+    # mutation is rejected at every nesting level
+    with pytest.raises(TypeError):
+        patch["action"] = "tampered"
+    nested: Any = patch["nested"]
+    with pytest.raises(TypeError):
+        nested["values"] = (9,)
+    assert not hasattr(values, "append")
+
+
+def test_record_digests_are_stable_under_nested_mutable_attacks():
+    def build() -> ErrorAttribution:
+        return ErrorAttribution(
+            attribution_id="a1",
+            validation_id="v1",
+            categories=(ErrorCategory.EVIDENCE_QUALITY, ErrorCategory.UNKNOWN),
+            reason="insufficient independent evidence",
+            evidence_refs=("e1", "e2"),
+            suggested_state_patch={"values": [1, 2], "meta": {"flag": True}},
+        )
+
+    first = build()
+    second = build()
+    assert canonical_json(first) == canonical_json(second)
+    assert sha256_digest(first) == sha256_digest(second)
+    # a nested mutation attack is rejected and cannot change the digest
+    nested: Any = first.suggested_state_patch["meta"]
+    with pytest.raises(TypeError):
+        nested["flag"] = False
+    assert sha256_digest(first) == sha256_digest(second)
+
+
+def test_canonical_json_serializes_immutable_records_and_proxies():
+    check = ConstraintCheck(name="c", verdict=ValidationVerdict.PASS, evidence_refs=("e1",))
+    result = ValidationResult(
+        validation_id="v1",
+        prediction_id="p1",
+        verdict=ValidationVerdict.PASS,
+        checks=(check,),
+    )
+    attribution = ErrorAttribution(
+        attribution_id="a1",
+        validation_id="v1",
+        categories=(ErrorCategory.UNKNOWN,),
+        suggested_state_patch={"values": [1]},
+    )
+    payload: dict[str, Any] = {
+        "snap": MappingProxyType({"b": 1, "a": (2,)}),
+        "result": result,
+        "attr": attribution,
+    }
+    encoded = canonical_json(payload)
+    assert encoded == canonical_json(payload)  # stable across repeated calls
+    assert '"validation_id":"v1"' in encoded
+    assert '"values":[1]' in encoded
+    assert canonical_json({"x": MappingProxyType({"k": 1})}) == '{"x":{"k":1}}'

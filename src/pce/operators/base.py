@@ -22,7 +22,7 @@ from enum import Enum
 from typing import Any
 
 from pce.core import Candidate
-from pce.schemas.records import sha256_digest
+from pce.schemas.records import deep_freeze, sha256_digest
 
 __all__ = [
     "Invariant",
@@ -90,15 +90,21 @@ class OperatorOutcome:
 
     On refusal ``candidate`` is ``None`` and ``rejection_reason`` plus
     ``missing_preconditions`` / ``violated_invariants`` explain why.
+    ``trace_entry`` is a read-only snapshot (``MappingProxyType``) isolated
+    from the mutable ``Candidate.transformation_trace`` it was derived from.
     """
 
     accepted: bool
     operator: str
     candidate: Candidate | None = None
-    trace_entry: dict[str, Any] = field(default_factory=dict)
+    trace_entry: Mapping[str, Any] = field(default_factory=dict)
     rejection_reason: str = ""
     missing_preconditions: tuple[str, ...] = ()
     violated_invariants: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        # deep-freeze so a directly constructed outcome is tamper-proof too
+        object.__setattr__(self, "trace_entry", deep_freeze(self.trace_entry))
 
 
 def features_bag(items: Sequence[Mapping[str, Any]]) -> tuple[str, ...]:
@@ -229,5 +235,7 @@ def apply_operator(
         accepted=True,
         operator=operator.name.value,
         candidate=output,
-        trace_entry=trace_entry,
+        # isolated, deep-frozen snapshot: mutating the candidate's trace or
+        # the outcome record later can never leak into either side
+        trace_entry=deep_freeze(trace_entry),
     )

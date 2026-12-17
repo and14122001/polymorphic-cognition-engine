@@ -25,6 +25,7 @@ import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
+from types import MappingProxyType
 from typing import Any
 
 __all__ = [
@@ -39,6 +40,7 @@ __all__ = [
     "ValidationVerdict",
     "aggregate_verdict",
     "canonical_json",
+    "deep_freeze",
     "sha256_digest",
 ]
 
@@ -190,7 +192,9 @@ class ErrorAttribution:
     ``categories`` may hold several causes and may include
     ``ErrorCategory.UNKNOWN``. ``suggested_state_patch`` describes a scoped
     L1 correction; it never mutates shared schema or operator rules (those
-    require an L2 revision with promotion gates).
+    require an L2 revision with promotion gates). The patch is stored as a
+    read-only :class:`~types.MappingProxyType` snapshot: external code
+    cannot mutate the record's nested state after construction.
     """
 
     attribution_id: str
@@ -201,7 +205,12 @@ class ErrorAttribution:
     evidence_refs: tuple[str, ...] = ()
     unresolved_alternatives: tuple[str, ...] = ()
     suggested_scope: str = "L1"
-    suggested_state_patch: dict[str, Any] = field(default_factory=dict)
+    suggested_state_patch: Mapping[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        # deep-freeze: nested mutable values are snapshotted too, so no level
+        # of the patch can be tampered with after construction
+        object.__setattr__(self, "suggested_state_patch", deep_freeze(self.suggested_state_patch))
 
 
 #: The nine separate evaluation dimensions from docs/experiments/benchmark-plan.md §4.
@@ -291,12 +300,37 @@ class EvaluationVector:
         return strictly_better
 
 
+def deep_freeze(value: Any) -> Any:
+    """Recursively replace mutable containers with immutable equivalents.
+
+    ``Mapping`` becomes a read-only :class:`~types.MappingProxyType`,
+    ``list`` becomes a ``tuple`` and ``set`` becomes a ``frozenset``; every
+    other value is returned unchanged. Frozen records use this so that even
+    nested mutable values cannot be tampered with after construction.
+    """
+    if isinstance(value, Mapping):
+        return MappingProxyType({key: deep_freeze(item) for key, item in value.items()})
+    if isinstance(value, list):
+        return tuple(deep_freeze(item) for item in value)
+    if isinstance(value, set):
+        return frozenset(deep_freeze(item) for item in value)
+    return value
+
+
 def _canonical_default(obj: Any) -> Any:
-    """Support enums, dataclasses and sets inside canonical JSON."""
+    """Support enums, dataclasses, mappings and sets inside canonical JSON.
+
+    Dataclasses are expanded field-by-field (never via ``dataclasses.asdict``,
+    which deep-copies and would reject immutable mapping proxies). Any
+    ``Mapping`` — including ``MappingProxyType`` snapshots held by frozen
+    records — is flattened to a plain dict before serialization.
+    """
     if isinstance(obj, Enum):
         return obj.value
     if dataclasses.is_dataclass(obj) and not isinstance(obj, type):
-        return dataclasses.asdict(obj)
+        return {f.name: getattr(obj, f.name) for f in dataclasses.fields(obj)}
+    if isinstance(obj, Mapping):
+        return dict(obj)
     if isinstance(obj, (set, frozenset)):
         return sorted(obj)
     raise TypeError(f"object of type {type(obj).__name__!r} is not canonically serializable")

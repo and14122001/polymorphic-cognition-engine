@@ -19,6 +19,7 @@ from __future__ import annotations
 import random
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Any
 
 from pce.cognition.graph import TypedConceptGraph, build_graph_from_states
@@ -103,40 +104,51 @@ class Interpretation:
 
 @dataclass(frozen=True)
 class ConceptKnowledge:
+    """Immutable offline knowledge baseline.
+
+    Every nested record (parts, properties, relations, affordances,
+    constraints) is a read-only mapping snapshot, so neither the tuples nor
+    their contents can be mutated after construction.
+    """
+
     concept: str
-    parts: tuple[dict[str, Any], ...]
-    properties: tuple[dict[str, Any], ...]
-    relations: tuple[dict[str, Any], ...]
-    affordances: tuple[dict[str, Any], ...]
-    constraints: tuple[dict[str, Any], ...]
+    parts: tuple[Mapping[str, Any], ...]
+    properties: tuple[Mapping[str, Any], ...]
+    relations: tuple[Mapping[str, Any], ...]
+    affordances: tuple[Mapping[str, Any], ...]
+    constraints: tuple[Mapping[str, Any], ...]
     unknowns: tuple[str, ...]
     interpretations: tuple[Interpretation, ...]
     canonical_mechanisms: frozenset[str]
 
 
-def _feature(name: str, kind: str, value: str, role: str, concept: str) -> dict[str, Any]:
-    return {
-        "name": name,
-        "kind": kind,
-        "value": value,
-        "role": role,
-        "source": concept,
-        "epistemic_status": _MODEL_GENERATED,
-    }
+def _feature(name: str, kind: str, value: str, role: str, concept: str) -> Mapping[str, Any]:
+    return MappingProxyType(
+        {
+            "name": name,
+            "kind": kind,
+            "value": value,
+            "role": role,
+            "source": concept,
+            "epistemic_status": _MODEL_GENERATED,
+        }
+    )
 
 
-def _affordance(action: str, mechanism: str, source_feature: str, confidence: float) -> dict[str, Any]:
-    return {
-        "action": action,
-        "mechanism": mechanism,
-        "source_feature": source_feature,
-        "confidence": confidence,
-        "epistemic_status": _MODEL_GENERATED,
-    }
+def _affordance(action: str, mechanism: str, source_feature: str, confidence: float) -> Mapping[str, Any]:
+    return MappingProxyType(
+        {
+            "action": action,
+            "mechanism": mechanism,
+            "source_feature": source_feature,
+            "confidence": confidence,
+            "epistemic_status": _MODEL_GENERATED,
+        }
+    )
 
 
-def _constraint(name: str, description: str) -> dict[str, Any]:
-    return {"name": name, "kind": "physical", "description": description}
+def _constraint(name: str, description: str) -> Mapping[str, Any]:
+    return MappingProxyType({"name": name, "kind": "physical", "description": description})
 
 
 _SCREWDRIVER = ConceptKnowledge(
@@ -152,9 +164,9 @@ _SCREWDRIVER = ConceptKnowledge(
         _feature("tip_engagement", "property", "tip geometry mates with the fastener recess", "geometric", "screwdriver"),
     ),
     relations=(
-        {"from": "handle", "to": "shaft", "type": "transmits_torque_to"},
-        {"from": "shaft", "to": "tip", "type": "transmits_torque_to"},
-        {"from": "tip", "to": "screw_head", "type": "engages"},
+        MappingProxyType({"from": "handle", "to": "shaft", "type": "transmits_torque_to"}),
+        MappingProxyType({"from": "shaft", "to": "tip", "type": "transmits_torque_to"}),
+        MappingProxyType({"from": "tip", "to": "screw_head", "type": "engages"}),
     ),
     affordances=(
         _affordance("rotate_fastener", "torsion", "shaft", 0.95),

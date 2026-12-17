@@ -15,6 +15,7 @@ from pce.schemas.records import (
     ValidationVerdict,
     aggregate_verdict,
     canonical_json,
+    deep_freeze,
     sha256_digest,
 )
 
@@ -33,5 +34,6 @@ __all__ = [
     "ValidationVerdict",
     "aggregate_verdict",
     "canonical_json",
+    "deep_freeze",
     "sha256_digest",
 ]

@@ -9,15 +9,22 @@ staying rejected no matter how novel they are.
 """
 
 import inspect
+from collections.abc import Mapping
+from typing import Any
+
+import pytest  # type: ignore[import-not-found]
 
 from pce.cognition import (
+    BASELINE_KNOWLEDGE,
     AnalystAgent,
     ExplorerAgent,
     NodeKind,
+    TypedConceptGraph,
     build_graph_from_states,
     candidate_mechanism_families,
 )
 from pce.core import Candidate
+from pce.operators import DECOMPOSE, apply_operator
 from pce.schemas import EVALUATION_DIMENSIONS, ErrorCategory
 from pce.validation import ValidatorPipeline
 
@@ -486,3 +493,58 @@ def test_attributions_carry_actionable_state_patches():
         assert {"candidate_id", "category", "reason", "suggested_state_patch"} <= set(entry)
         assert entry["category"] in {member.value for member in ErrorCategory}
         assert isinstance(entry["suggested_state_patch"], dict)
+
+
+# ------------------------------------------- immutability of graph & knowledge
+
+
+def test_concept_node_attributes_are_immutable():
+    graph = TypedConceptGraph()
+    node = graph.add_node(
+        "n1", "steel shaft", NodeKind.PROPERTY, {"mechanism": "torsion", "tags": ["steel"]}
+    )
+    assert isinstance(node.attributes, Mapping)
+    attributes: Any = node.attributes
+    with pytest.raises(TypeError):
+        attributes["mechanism"] = "hack"
+    tags: Any = node.attributes["tags"]
+    assert isinstance(tags, tuple)  # nested mutable values are frozen too
+    assert not hasattr(tags, "append")
+    # to_dict returns an independent plain snapshot; mutating it is harmless
+    snapshot = graph.to_dict()
+    snapshot["nodes"][0]["attributes"]["mechanism"] = "changed"
+    assert node.attributes["mechanism"] == "torsion"
+
+
+def test_baseline_knowledge_records_are_immutable():
+    knowledge = BASELINE_KNOWLEDGE["screwdriver"]
+    part: Any = knowledge.parts[0]
+    affordance: Any = knowledge.affordances[0]
+    constraint: Any = knowledge.constraints[0]
+    relation: Any = knowledge.relations[0]
+    with pytest.raises(TypeError):
+        part["name"] = "hack"
+    with pytest.raises(TypeError):
+        affordance["mechanism"] = "hack"
+    with pytest.raises(TypeError):
+        constraint["description"] = "hack"
+    with pytest.raises(TypeError):
+        relation["type"] = "hack"
+    # analyst outputs remain plain, mutable working records for downstream use
+    state = AnalystAgent().analyze("screwdriver", {}, {"task": "repurpose"}, seed=1)[0]
+    assert isinstance(state.features, dict)
+    assert isinstance(state.affordances, list)
+
+
+def test_operator_outcome_trace_entry_is_immutable_and_isolated():
+    candidate = _candidate("c-lineage", [_affordance("rotate_fastener", "torsion")])
+    outcome = apply_operator(DECOMPOSE, candidate, context={"max_parts": 1}, seed=1)
+    assert outcome.accepted and outcome.candidate is not None
+    assert isinstance(outcome.trace_entry, Mapping)
+    entry: Any = outcome.trace_entry
+    with pytest.raises(TypeError):
+        entry["operator"] = "HACK"
+    # the candidate's mutable trace and the outcome snapshot are isolated
+    candidate_trace_entry = outcome.candidate.transformation_trace[0]
+    candidate_trace_entry["operator"] = "HACK"
+    assert outcome.trace_entry["operator"] == "DECOMPOSE"
