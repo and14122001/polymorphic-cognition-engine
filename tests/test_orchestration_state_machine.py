@@ -6,7 +6,7 @@ import dataclasses
 import json
 from typing import Any
 
-import pytest  # type: ignore[import-not-found]
+import pytest
 
 from pce.core import ConceptState, Evidence
 from pce.orchestration import (

@@ -12,7 +12,7 @@ import inspect
 from collections.abc import Mapping
 from typing import Any
 
-import pytest  # type: ignore[import-not-found]
+import pytest
 
 from pce.cognition import (
     BASELINE_KNOWLEDGE,

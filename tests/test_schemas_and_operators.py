@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Any
 
-import pytest  # type: ignore[import-not-found]
+import pytest
 
 from pce.core import Candidate
 from pce.operators import (
@@ -136,7 +136,7 @@ def test_aggregate_verdict_semantics():
 
 
 def test_records_are_frozen():
-    records = [
+    records: list[Any] = [
         Prediction(prediction_id="p1", candidate_id="c1", claim="x", expected_outcome="y"),
         Observation(
             observation_id="o1",
@@ -442,8 +442,9 @@ def test_error_attribution_patch_is_deep_frozen_and_isolated():
     values: Any = patch["nested"]["values"]
     assert values == (1, 2)
     # mutation is rejected at every nesting level
+    untyped_patch: Any = patch
     with pytest.raises(TypeError):
-        patch["action"] = "tampered"
+        untyped_patch["action"] = "tampered"
     nested: Any = patch["nested"]
     with pytest.raises(TypeError):
         nested["values"] = (9,)
