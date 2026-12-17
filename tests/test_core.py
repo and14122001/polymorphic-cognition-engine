@@ -1,5 +1,5 @@
 from pce import __version__
-from pce.core import ConceptState, Candidate
+from pce.core import Candidate, ConceptState
 
 
 def test_version_exists():
