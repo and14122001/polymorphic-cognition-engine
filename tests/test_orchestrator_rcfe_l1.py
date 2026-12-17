@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import importlib
 import json
 import sys
 import types
 from typing import Any
 
-import pytest  # type: ignore[import-not-found]
+import pytest
 
+from pce.cognition.roles import AnalystAgent, ExplorerAgent
 from pce.core import Candidate, ConceptState
 from pce.orchestration import (
     AnalystPort,
@@ -22,6 +24,21 @@ from pce.orchestration import (
     ValidatorPort,
     build_default_orchestrator,
 )
+from pce.validation.pipeline import ValidatorPipeline
+
+_OPTIONAL_DRIVER_MODULES = frozenset({"pce.cognition.roles", "pce.validation.pipeline"})
+
+
+def _simulate_missing_optional_modules(monkeypatch: pytest.MonkeyPatch) -> Any:
+    real_import_module = importlib.import_module
+
+    def missing_optional_import(name: str, package: str | None = None) -> Any:
+        if name in _OPTIONAL_DRIVER_MODULES:
+            raise ModuleNotFoundError(f"No module named {name!r}")
+        return real_import_module(name, package)
+
+    monkeypatch.setattr(importlib, "import_module", missing_optional_import)
+    return real_import_module
 
 
 class _StubAnalyst:
@@ -226,7 +243,10 @@ def test_runtime_checkable_protocols_for_fallbacks_and_stubs() -> None:
     assert isinstance(_StubValidator(), ValidatorPort)
 
 
-def test_default_orchestrator_offline_screwdriver_benchmark_deterministic() -> None:
+def test_default_orchestrator_offline_screwdriver_benchmark_deterministic(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _simulate_missing_optional_modules(monkeypatch)
     orch_a = build_default_orchestrator(seed=42)
     orch_b = build_default_orchestrator(seed=42)
 
@@ -260,18 +280,55 @@ def test_default_orchestrator_offline_screwdriver_benchmark_deterministic() -> N
     assert len(dict_a["audit_events"]) >= 12
 
 
+def test_default_orchestrator_real_drivers_screwdriver_benchmark_deterministic() -> None:
+    orch_a = build_default_orchestrator(seed=42)
+    orch_b = build_default_orchestrator(seed=42)
+
+    assert isinstance(orch_a.analyst, AnalystAgent)
+    assert isinstance(orch_a.explorer, ExplorerAgent)
+    assert isinstance(orch_a.validator, ValidatorPipeline)
+
+    report_a = orch_a.run(
+        "screwdriver",
+        context={"environment": "workshop"},
+        goal={"objective": "alternative_uses"},
+        seed=42,
+    )
+    report_b = orch_b.run(
+        "screwdriver",
+        context={"environment": "workshop"},
+        goal={"objective": "alternative_uses"},
+        seed=42,
+    )
+
+    assert report_a.final_state is RunState.PARTIAL
+    assert report_a.stop_reason == "validation_unknown_partial"
+    assert report_a.iterations == 1
+    assert len(report_a.candidates) >= 2
+    assert [c.candidate_id for c in report_a.candidates] == [
+        c.candidate_id for c in report_b.candidates
+    ]
+    assert report_a.run_id == report_b.run_id
+
+    dict_a = report_a.to_dict()
+    serialized = json.dumps(dict_a)
+    assert "screwdriver" in serialized
+    assert dict_a["final_state"] == "PARTIAL"
+    assert len(dict_a["audit_events"]) >= 10
+
+
 def test_build_default_orchestrator_dynamic_importlib_injection(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # Case 1: modules absent -> fallback drivers used
-    monkeypatch.delitem(sys.modules, "pce.cognition.roles", raising=False)
-    monkeypatch.delitem(sys.modules, "pce.validation.pipeline", raising=False)
+    real_import_module = _simulate_missing_optional_modules(monkeypatch)
     fallback_orch = build_default_orchestrator()
     assert isinstance(fallback_orch.analyst, FallbackAnalystDriver)
     assert isinstance(fallback_orch.explorer, FallbackExplorerDriver)
     assert isinstance(fallback_orch.validator, FallbackValidatorDriver)
 
     # Case 2: fake cognition & validation modules injected -> custom drivers loaded
+    monkeypatch.setattr(importlib, "import_module", real_import_module)
     fake_cognition_pkg = types.ModuleType("pce.cognition")
     fake_roles_mod = types.ModuleType("pce.cognition.roles")
     fake_roles_mod.AnalystAgent = _StubAnalyst  # type: ignore[attr-defined]
@@ -435,7 +492,10 @@ def test_budget_exhausted_on_repair_attempts() -> None:
     assert "max_repair_attempts" in report.stop_reason
 
 
-def test_default_fallback_drivers_complete_rcfe_l1_and_handle_unknown() -> None:
+def test_default_fallback_drivers_complete_rcfe_l1_and_handle_unknown(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _simulate_missing_optional_modules(monkeypatch)
     orch = build_default_orchestrator(seed=11)
 
     rcfe_report = orch.run(

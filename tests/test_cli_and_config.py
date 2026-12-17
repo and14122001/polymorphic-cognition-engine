@@ -115,7 +115,19 @@ def test_cli_manifest_json_and_text(capsys: pytest.CaptureFixture[str]) -> None:
     assert f"run_id: {expected.run_id}" in out_text
 
 
-def test_cli_run_baseline_core_mode(capsys: pytest.CaptureFixture[str]) -> None:
+def test_cli_run_baseline_core_mode(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    real_import_module = importlib.import_module
+
+    def missing_orchestration(name: str, package: str | None = None) -> Any:
+        if name == "pce.orchestration":
+            raise ModuleNotFoundError("No module named 'pce.orchestration'")
+        return real_import_module(name, package)
+
+    monkeypatch.setattr(importlib, "import_module", missing_orchestration)
+
     code = main(
         [
             "run",
@@ -145,6 +157,35 @@ def test_cli_run_baseline_core_mode(capsys: pytest.CaptureFixture[str]) -> None:
     }
     assert len(payload["candidates"]) == 1
     assert payload["candidates"][0]["source_concepts"] == ["screwdriver"]
+
+
+def test_cli_run_real_orchestrator_integration(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    code = main(
+        [
+            "run",
+            "--concept",
+            "screwdriver",
+            "--goal",
+            "open_lid",
+            "--constraint",
+            "no_damage",
+            "--seed",
+            "42",
+            "--json",
+        ]
+    )
+    out = capsys.readouterr().out.strip()
+    assert code == 0
+
+    payload = json.loads(out)
+    assert payload["mode"] == "orchestrator"
+    assert payload["manifest"]["seed"] == 42
+    assert payload["report"]["concept"] == "screwdriver"
+    assert payload["report"]["final_state"] in {"COMPLETED", "PARTIAL"}
+    assert len(payload["report"]["candidates"]) >= 1
+    assert len(payload["report"]["audit_events"]) >= 1
 
 
 def test_cli_run_orchestrator_mode(
