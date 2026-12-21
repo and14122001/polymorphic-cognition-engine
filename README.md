@@ -1,6 +1,6 @@
 # Polymorphic Cognition Engine (PCE)
 
-**多態概念認知引擎｜研究型開源專案**
+**多態概念認知引擎｜研究型原始碼可見專案**
 
 > 從「辨識一個概念」走向「探索、變形、重組並驗證概念的可能性」。
 
@@ -92,4 +92,4 @@ Citation metadata：[CITATION.cff](CITATION.cff)
 
 ## 授權
 
-MIT，見 [LICENSE](LICENSE)。
+MITNC-1.0（自訂 source-available 授權，非 OSI 開源授權），見 [LICENSE](LICENSE)。
